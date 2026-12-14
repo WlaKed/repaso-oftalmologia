@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repaso de oftalmología</title>
-<meta name="claude:search" content="Herramienta de estudio de oftalmología en español con un fondo de ojo dibujado e interactivo: se elige un escenario (retinopatía diabética, hipertensiva, oclusiones, papiledema, glaucoma) y se tocan los hallazgos para aprenderlos. Incluye casos clínicos tipo guardia, tarjetas de memoria, un juego de triage de urgencias y apuntes ampliados. Parecido a un banco de preguntas o flashcards de medicina, con fondo rojo retiniano.">
+<meta name="claude:search" content="Herramienta de estudio de oftalmología en español con un fondo de ojo dibujado e interactivo: se elige un escenario (retinopatía diabética, hipertensiva, oclusiones, papiledema, glaucoma) y se tocan los hallazgos para aprenderlos. Incluye casos clínicos tipo guardia, un examen de opción múltiple calificado sobre 10 con revisión de errores, un juego de triage de urgencias y apuntes ampliados. Parecido a un banco de preguntas o simulador de examen de medicina, con fondo rojo retiniano.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -84,7 +84,13 @@ small{font-size:14px}
 .exp{border-left:4px solid var(--ink);padding:4px 0 4px 14px;margin:10px 0}
 .tag{display:inline-block;font-size:14px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px}
 .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
-/* tarjetas */
+/* examen */
+.opts button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:color-mix(in srgb,var(--ink) 8%,var(--chip))}
+#exm label{display:grid;gap:6px;margin:14px 0;font-weight:600}
+#exm label.chk{display:flex;align-items:center;gap:10px;font-weight:400}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+.hist{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}
+.rev{padding-left:22px;display:grid;gap:14px;margin-top:12px}
 #fc{min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:14px;cursor:pointer;border:2px solid var(--line)}
 #fc .q{font-size:clamp(20px,2.6vw,26px);font-weight:700;line-height:1.25}
 #fc .a{font-size:18px;border-top:2px dashed var(--line);padding-top:14px}
@@ -114,11 +120,11 @@ footer{border-top:2px solid var(--line)}
 <header>
  <div class="band wrap">
   <h1>Repaso de oftalmología</h1>
-  <p>Glaucoma, estrabismo, órbita, retina, urgencias y refracción. Toca el fondo de ojo, resuelve guardias, repasa tarjetas y clasifica urgencias. Funciona en cualquier teléfono o computadora con el enlace.</p>
+  <p>Glaucoma, estrabismo, órbita, retina, urgencias y refracción. Toca el fondo de ojo, resuelve guardias, presenta exámenes de opción múltiple y clasifica urgencias. Funciona en cualquier teléfono o computadora con el enlace.</p>
   <nav id="nav">
    <a href="#fondo">Fondo de ojo<span>Toca y aprende</span></a>
    <a href="#guardia">Guardia<span>Casos clínicos</span></a>
-   <a href="#tarjetas">Tarjetas<span>Memoriza</span></a>
+   <a href="#examen">Examen<span>Opción múltiple</span></a>
    <a href="#triage">Triage<span>¿Es urgente?</span></a>
    <a href="#apuntes">Apuntes<span>Lee y busca</span></a>
   </nav>
@@ -170,25 +176,17 @@ footer{border-top:2px solid var(--line)}
  </div>
 </section>
 
-<section id="tarjetas" class="band" hidden>
+<section id="examen" class="band" hidden>
  <div class="wrap two">
+  <div class="card" id="exm"></div>
   <div>
-   <div class="card" id="fc" tabindex="0" role="button" aria-label="Tarjeta: toca para ver la respuesta"></div>
-   <div class="row" style="margin-top:12px">
-    <button id="fcflip" class="pri" style="flex:1">Ver respuesta</button>
-    <span id="fcrate" class="row" style="flex:1" hidden><button id="fcbad" style="flex:1">✗ Aún no</button><button id="fcgood" class="pri" style="flex:1">✓ Me la sé</button></span>
-    <button id="fcskip">Saltar</button>
-   </div>
-   <p class="mute kbd">Teclado: espacio voltea · 1 aún no · 2 me la sé</p>
-  </div>
-  <div>
-   <h2>Tarjetas de memoria</h2>
-   <p>Lee la pregunta, piensa la respuesta y toca la tarjeta para comprobar. Las que marcas «aún no» vuelven a salir pronto; las que te sabes salen menos.</p>
-   <div class="row" style="margin:12px 0"><label for="ftopic">Tema</label><select id="ftopic"></select></div>
-   <div class="row" style="margin:14px 0"><span class="score" id="fknown">0</span><span class="mute">de <span id="ftot">0</span> tarjetas dominadas en este tema</span></div>
-   <div class="bar"><i id="fbar" style="width:0"></i></div>
-   <p><button id="freset">Borrar mi progreso de tarjetas</button></p>
-   <p class="mute"><small>El progreso se guarda solo en este navegador.</small></p>
+   <h2>Examen de opción múltiple</h2>
+   <p>Elige tema y número de preguntas. Como en un examen real, se califica al final y luego revisas cada pregunta con su explicación. Si prefieres aprender sobre la marcha, activa «Ver la respuesta al momento».</p>
+   <p class="mute kbd">Teclado: 1–4 elige A–D · Enter siguiente · ← anterior</p>
+   <h3 style="margin-top:22px">Tus intentos</h3>
+   <ul id="exh" class="hist"></ul>
+   <p><button id="exhclr">Borrar historial</button></p>
+   <p class="mute"><small>El historial se guarda solo en este navegador.</small></p>
   </div>
  </div>
 </section>
@@ -237,8 +235,8 @@ const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------------- routing ---------------- */
-const views=['fondo','guardia','tarjetas','triage','apuntes'];let view='fondo';
-function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'fondo';view=v;
+const views=['fondo','guardia','examen','triage','apuntes'];let view='fondo';
+function route(){let h=location.hash.slice(1);if(h==='tarjetas')h='examen';const v=views.includes(h)?h:'fondo';view=v;
  views.forEach(x=>{$('#'+x).hidden=x!==v});
  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
@@ -476,82 +474,124 @@ function gstat(){$('#gsc').textContent=gs.ok;$('#gtot').textContent=gs.n;const d
 $('#gtopic').addEventListener('change',e=>{gtopic=e.target.value;nextCase()});
 $('#greset').addEventListener('click',()=>{gs={done:{},ok:0,n:0};store.set('gs',gs);gstat();nextCase()});
 
-/* ---------------- tarjetas ---------------- */
-const FC=[
- ['Glaucoma','¿Primera causa de ceguera irreversible?','Glaucoma.'],
- ['Glaucoma','PIO normal','10–21 mmHg (tus notas: 10–20).'],
- ['Glaucoma','¿De dónde viene la palabra «glaucoma»?','Del griego glaukós, verde-azulado: el reflejo verdoso de la pupila con edema corneal. No es un tumor.'],
- ['Glaucoma','¿Qué campo visual se pierde primero en el glaucoma?','La periferia; al final queda visión en túnel.'],
- ['Glaucoma','Clasificación de Shaffer del ángulo','IV: 35–45° (abierto) · III: 20–35° · II: 20° · I: 10° (riesgo de cierre) · 0: cerrado.'],
- ['Glaucoma','¿Excavación sospechosa de glaucoma?','Copa/disco &gt; 0.3–0.5, o asimetría &gt; 0.2 entre ojos.'],
- ['Glaucoma','Análogos de prostaglandinas: ejemplos y posología','Latanoprost, travoprost, tafluprost, bimatoprost. 1 gota cada 24 h, de noche. Efecto adverso: oscurecen el iris y alargan las pestañas.'],
- ['Glaucoma','¿Contraindicación clásica del timolol?','Asma/EPOC, bradicardia y bloqueo AV (es betabloqueador).'],
- ['Glaucoma','Ejemplo de glaucoma por esteroides','Betametasona 1 gota 4 veces al día por 6 semanas eleva la PIO.'],
- ['Glaucoma','Signos del ataque agudo de ángulo cerrado','PIO alta, dolor intenso, ojo rojo, edema corneal, halos de colores, midriasis media arrefléctica, náusea y vómito.'],
- ['Glaucoma','Manejo del ataque agudo (tus notas)','Manitol 250 ml a 20–30 gotas/min · acetazolamida 500 mg y luego 250 mg c/6 h · pilocarpina c/15 min la 1ª hora y luego c/3 h · timolol 0.5 % c/12 h · iridotomía.'],
- ['Glaucoma','¿A qué PIO es seguro operar tras un ataque agudo?','≈ 14 mmHg.'],
- ['Glaucoma','Primera causa de glaucoma secundario (tus notas)','Uveítis.'],
- ['Glaucoma','Tríada del glaucoma congénito','Epífora, fotofobia y blefaroespasmo.'],
- ['Glaucoma','¿Qué son las estrías de Haab?','Roturas de la membrana de Descemet por estiramiento corneal en el glaucoma congénito.'],
- ['Glaucoma','Diámetro corneal que sugiere megalocórnea / buftalmos','&gt; 12 mm en el primer año de vida.'],
- ['Estrabismo','Foria vs tropia','Foria: desviación latente, aparece con cansancio o alcohol. Tropia: desviación manifiesta y permanente.'],
- ['Estrabismo','Estrabismo más frecuente','Endotropia (desviación hacia adentro).'],
- ['Estrabismo','Tres tipos de endotropia y su tratamiento','Acomodativa: lentes. Parcialmente acomodativa: lentes + cirugía. No acomodativa (congénita): cirugía.'],
- ['Estrabismo','¿Por qué un hipermétrope desvía hacia adentro?','Acomoda para enfocar y la acomodación arrastra convergencia.'],
- ['Estrabismo','Hipertropia / hipotropia','Desviación hacia arriba / hacia abajo. Los verticales suelen adoptar posición compensadora de cabeza.'],
- ['Estrabismo','Prueba de Hirschberg','Reflejo corneal de luz: cada mm de descentramiento ≈ 7° (≈ 15 dioptrías prismáticas).'],
- ['Órbita','Primera causa de exoftalmos bilateral','Hipertiroidismo / enfermedad de Graves (también del unilateral en adultos).'],
- ['Órbita','¿Qué mide el exoftalmómetro de Hertel?','La protrusión del ojo desde el reborde orbitario lateral. Normal ≈ 12–20 mm; asimetría &gt; 2 mm es anormal.'],
- ['Órbita','Enoftalmos + diplopía tras un golpe','Fractura del piso de la órbita (blow-out), con atrapamiento del recto inferior.'],
- ['Órbita','Exenteración vs enucleación vs evisceración','Exenteración: todo el contenido orbitario. Enucleación: el globo. Evisceración: el contenido del globo, deja la esclera.'],
- ['Órbita','Telecanto','Aumento de la distancia entre los cantos internos con distancia interpupilar normal.'],
- ['Órbita','Preseptal vs orbitaria: dato clave','En la orbitaria baja la visión, hay oftalmoplejía, proptosis y dolor. En la preseptal la visión es 20/20.'],
- ['Órbita','Tríada de la fístula carótido-cavernosa','Proptosis pulsátil, soplo orbitario, quemosis con vasos en sacacorchos.'],
- ['Retina','Retinopatía diabética: ¿qué células se pierden primero?','Pericitos → microaneurismas.'],
- ['Retina','Exudado duro vs blando','Duro: lípidos por fuga = edema. Blando (mancha algodonosa): infarto de la capa de fibras nerviosas.'],
- ['Retina','Regla 4-2-1 (RDNP severa)','Hemorragias en 4 cuadrantes, rosario venoso en 2, IRMA en 1.'],
- ['Retina','¿Qué son los IRMA?','Anomalías microvasculares intrarretinianas: shunts dentro de la retina; signo preproliferativo.'],
- ['Retina','Tamizaje de retinopatía diabética','DM1: a los 5 años del diagnóstico. DM2: al diagnóstico. Luego cada año; en embarazo, cada trimestre.'],
- ['Retina','Tratamiento de primera línea del edema macular diabético','Anti-VEGF intravítreo (ranibizumab, aflibercept, bevacizumab, faricimab).'],
- ['Retina','¿Qué se respeta en la panfotocoagulación?','La mácula: así se conserva la visión central.'],
- ['Retina','Grados de Keith-Wagener-Barker','I estrechamiento arteriolar · II cruces AV · III hemorragias y exudados · IV papiledema.'],
- ['Retina','Placas de Hollenhorst','Émbolos de colesterol de la carótida en arteriolas retinianas.'],
- ['Retina','Etapas de la ROP (ICROP)','1 línea · 2 cresta · 3 proliferación extrarretiniana · 4 desprendimiento parcial · 5 total en embudo.'],
- ['Retina','Retinoblastoma: gen y cromosoma','RB1, 13q14 (dos «golpes» de Knudson).'],
- ['Retina','Signos más frecuentes del retinoblastoma','1º leucocoria, 2º estrabismo.'],
- ['Retina','Retinoblastoma trilateral','Bilateral + tumor de la glándula pineal (pinealoblastoma): muy mal pronóstico.'],
- ['Retina','Riesgo para los hijos de un sobreviviente de retinoblastoma','50 % si la forma es germinal (todas las bilaterales); bajo si fue unilateral no hereditaria.'],
- ['Retina','Mancha rojo cereza','Oclusión de la arteria central de la retina (también en enfermedades de depósito como Tay-Sachs).'],
- ['Retina','Manchas de Roth','Hemorragias con centro blanco: endocarditis bacteriana, leucemia, anemia grave.'],
- ['Retina','Complicación temida de la OVCR isquémica','Glaucoma neovascular («de los 90–100 días»).'],
- ['Urgencias','Urgencias verdaderas (tus notas)','Quemadura por álcali, ataque agudo de glaucoma, herida de espesor total, conjuntivitis hiperaguda, úlceras bacterianas.'],
- ['Urgencias','Urgencias relativas (tus notas)','Cuerpo extraño corneal, uveítis, conjuntivitis, escleritis/epiescleritis, papiledema y neuritis óptica.'],
- ['Urgencias','Conjuntivitis hiperaguda: agente y tratamiento','Neisseria gonorrhoeae. Ceftriaxona sistémica + lavados; riesgo de perforación corneal.'],
- ['Urgencias','Herida de espesor total: qué NO hacer','No presionar, no gotas ni ungüentos, no retirar objetos. Escudo rígido, ayuno, antibiótico IV, toxoide tetánico, TC; reposo acostado.'],
- ['Urgencias','Signo de Seidel','Fuga de humor acuoso que diluye la fluoresceína: herida perforante.'],
- ['Urgencias','Neuritis vs papiledema','Neuritis: unilateral, visión baja, dolor al mover el ojo. Papiledema: bilateral, visión 20/20, cefalea y vómito.'],
- ['Refracción','Longitud axial normal del ojo','22–24 mm; cada mm ≈ 3 dioptrías.'],
- ['Refracción','Miopía: ojo y corrección','Ojo grande (&gt; 25 mm), ve bien de cerca. Esferas negativas (lentes «chicos»).'],
- ['Refracción','Hipermetropía: ojo y corrección','Ojo pequeño. Esferas positivas (lentes «grandes»).'],
- ['Refracción','Astigmatismo','Curvatura irregular de córnea o cristalino; astenopia y cefalea. Se corrige con cilindros.'],
- ['Refracción','Presbicia','Desde ≈ 38–42 años, pérdida de acomodación. Lentes positivos para cerca (bifocales o progresivos); ≈ +3.00 a los 60.'],
- ['Refracción','Regla para pantallas','Tus notas: descanso cada 45 min. Regla 20-20-20: cada 20 min, mirar a 20 pies (6 m) por 20 s.']
+/* ---------------- examen ---------------- */
+// [tema, pregunta, correcta, [distractores], explicación]
+const EX=[
+ ['Glaucoma','¿Cuál es la primera causa de ceguera irreversible?','Glaucoma',['Catarata senil','Retinopatía diabética','Desprendimiento de retina'],'La catarata ciega más personas, pero es reversible con cirugía; el daño glaucomatoso del nervio óptico no se recupera.'],
+ ['Glaucoma','¿Qué rango de presión intraocular se considera normal?','10–21 mmHg',['5–9 mmHg','22–30 mmHg','30–40 mmHg'],'Tus notas dan 10–20 mmHg; la mayoría de los textos usan 21 como límite superior.'],
+ ['Glaucoma','En el glaucoma primario de ángulo abierto, ¿qué parte del campo visual se pierde primero?','La periferia',['El centro (fóvea)','Solo el hemicampo temporal','Todo el campo a la vez'],'Empieza en la periferia (escalón nasal, escotoma arciforme) y al final queda visión en túnel; por eso es asintomático tanto tiempo.'],
+ ['Glaucoma','En la escala de Shaffer, ¿qué grado corresponde a un ángulo de ≈ 10° con alto riesgo de cierre?','Grado I',['Grado II','Grado III','Grado IV'],'IV: 35–45° (abierto) · III: 20–35° · II: 20° · I: 10° · 0: cerrado.'],
+ ['Glaucoma','¿Qué fármaco aumenta la salida uveoescleral y se aplica una vez al día, por la noche?','Latanoprost',['Timolol','Acetazolamida','Brimonidina'],'Los análogos de prostaglandina (latanoprost, travoprost, tafluprost, bimatoprost) aumentan la salida; timolol y acetazolamida reducen la producción.'],
+ ['Glaucoma','¿Cuál es una contraindicación clásica del timolol?','Asma o EPOC',['Diabetes mellitus','Hipotiroidismo','Migraña'],'Es un betabloqueador no selectivo: también evitarlo en bradicardia y bloqueo AV.'],
+ ['Glaucoma','Paciente que usa betametasona en gotas 4 veces al día durante 6 semanas. ¿Qué complicación ocular debes vigilar?','Elevación de la PIO',['Desprendimiento de retina','Maculopatía en ojo de buey','Queratocono'],'Glaucoma cortisónico: los esteroides reducen la salida del humor acuoso por la malla trabecular.'],
+ ['Glaucoma','¿Qué hallazgo pupilar es típico del ataque agudo de glaucoma de ángulo cerrado?','Midriasis media arrefléctica',['Miosis puntiforme','Pupila de Argyll Robertson','Anisocoria con ptosis'],'La isquemia del esfínter del iris deja la pupila semidilatada y fija.'],
+ ['Glaucoma','¿Qué medicamento está contraindicado en un ataque agudo de ángulo cerrado?','Atropina',['Pilocarpina','Acetazolamida','Manitol'],'Dilata la pupila y cierra aún más el ángulo. Los otros tres forman parte del manejo.'],
+ ['Glaucoma','Tras controlar un ataque agudo de ángulo cerrado, ¿cuál es el tratamiento definitivo?','Iridotomía láser en ambos ojos',['Trabeculectomía solo en el ojo afectado','Análogo de prostaglandina de por vida','Vitrectomía posterior'],'Crea un paso para el humor acuoso; el ojo contralateral también está en riesgo y se trata de forma profiláctica.'],
+ ['Glaucoma','Según tus apuntes, ¿a qué PIO es seguro operar después de un ataque agudo?','≈ 14 mmHg',['≈ 30 mmHg','≈ 40 mmHg','≈ 50 mmHg'],'Primero se baja la presión con manejo médico; operar con PIO alta aumenta el riesgo de complicaciones.'],
+ ['Glaucoma','¿Cuál es la primera causa de glaucoma secundario según tus apuntes?','Uveítis',['Hemorragia vítrea','Tumores intraoculares','Traumatismo'],'Le siguen el aumento del cristalino, el glaucoma traumático, hemorragias y tumores.'],
+ ['Glaucoma','¿Cuál es la tríada clínica del glaucoma congénito?','Epífora, fotofobia y blefaroespasmo',['Leucocoria, estrabismo y nistagmo','Ptosis, miosis y anhidrosis','Dolor, halos y vómito'],'Se acompaña de buftalmos y córnea mayor de 12 mm.'],
+ ['Glaucoma','¿Qué son las estrías de Haab?','Roturas de la membrana de Descemet',['Pliegues de la membrana de Bowman','Depósitos de hierro en el epitelio','Neovasos en el estroma corneal'],'Aparecen por el estiramiento de la córnea en el glaucoma congénito.'],
+ ['Glaucoma','¿Cuál es el tratamiento de elección del glaucoma congénito?','Goniotomía o trabeculotomía',['Gotas de timolol de por vida','Iridotomía láser YAG','Observación hasta los 2 años'],'Las gotas solo sirven de puente: el tratamiento definitivo es quirúrgico y temprano.'],
+ ['Estrabismo','¿Cómo se llama la desviación latente que aparece solo con cansancio o alcohol?','Foria',['Tropia','Paresia del VI par','Nistagmo'],'La tropia es una desviación manifiesta y permanente.'],
+ ['Estrabismo','¿A qué error de refracción se asocia la endotropia acomodativa?','Hipermetropía',['Miopía alta','Astigmatismo mixto','Presbicia'],'El niño hipermétrope acomoda para enfocar, y la acomodación arrastra convergencia.'],
+ ['Estrabismo','¿Cuál es el tratamiento de la endotropia no acomodativa (congénita)?','Cirugía',['Lentes positivos','Oclusión permanente','Lentes negativos'],'Los lentes no la corrigen. La acomodativa se trata con lentes y la parcialmente acomodativa con lentes más cirugía.'],
+ ['Estrabismo','En la prueba de Hirschberg, ¿a cuántos grados equivale 1 mm de descentramiento del reflejo corneal?','≈ 7°',['≈ 1°','≈ 30°','≈ 45°'],'≈ 7° equivalen a unas 15 dioptrías prismáticas.'],
+ ['Estrabismo','¿Cuál es el tratamiento de la ambliopía?','Ocluir el ojo sano',['Ocluir el ojo amblíope','Cirugía de rectos horizontales','Solo lentes prismáticos'],'Se tapa el ojo bueno para obligar a usar el amblíope, idealmente antes de los 7–8 años.'],
+ ['Estrabismo','¿Qué significa hipotropia?','Desviación hacia abajo',['Desviación hacia arriba','Desviación hacia adentro','Desviación hacia afuera'],'Hipertropia: hacia arriba. Endotropia: hacia adentro. Exotropia: hacia afuera.'],
+ ['Órbita','¿Cuál es la primera causa de exoftalmos bilateral?','Enfermedad de Graves',['Linfoma orbitario','Celulitis orbitaria','Fístula carótido-cavernosa'],'En adultos es también la causa más frecuente de exoftalmos unilateral.'],
+ ['Órbita','¿Con qué instrumento se mide el exoftalmos?','Exoftalmómetro de Hertel',['Tonómetro de Goldmann','Queratómetro','Campímetro de Humphrey'],'Valor normal ≈ 12–20 mm; una asimetría mayor de 2 mm es anormal.'],
+ ['Órbita','¿Qué dato distingue la celulitis orbitaria de la preseptal?','Baja visual y oftalmoplejía',['Edema y eritema palpebral','Fiebre','Antecedente de picadura'],'En la preseptal la visión se mantiene 20/20 y el ojo se mueve bien. La orbitaria es una urgencia verdadera.'],
+ ['Órbita','¿Cuál es el origen más frecuente de la celulitis orbitaria?','Sinusitis etmoidal',['Orzuelo','Conjuntivitis viral','Dacrioadenitis'],'La lámina papirácea que separa el etmoides de la órbita es muy delgada.'],
+ ['Órbita','¿Qué es la enucleación?','Retirar el globo ocular',['Retirar todo el contenido orbitario','Vaciar el globo dejando la esclera','Retirar solo el cristalino'],'Exenteración: todo el contenido orbitario. Evisceración: el contenido del globo, dejando la esclera.'],
+ ['Órbita','Tras un traumatismo craneal: proptosis pulsátil, soplo orbitario y vasos en sacacorchos. ¿Diagnóstico?','Fístula carótido-cavernosa',['Orbitopatía tiroidea','Rabdomiosarcoma orbitario','Celulitis preseptal'],'La sangre arterial pasa al seno cavernoso y congestiona las venas orbitarias; se trata por vía endovascular.'],
+ ['Órbita','Enoftalmos y diplopía vertical después de un puñetazo. ¿Qué sospechas?','Fractura del piso de la órbita',['Desprendimiento de retina','Parálisis del VI par','Hipema traumático'],'Fractura blow-out con atrapamiento del recto inferior; a menudo hay hipoestesia infraorbitaria.'],
+ ['Retina','En la retinopatía diabética, ¿qué células del capilar se pierden primero?','Pericitos',['Fotorreceptores','Células de Müller','Células ganglionares'],'Sin pericitos la pared se debilita y se abomba: microaneurismas.'],
+ ['Retina','¿Cuál es el primer signo clínico de la retinopatía diabética?','Microaneurismas',['Neovasos en el disco','Manchas algodonosas','Hemorragia vítrea'],'Puntos rojos diminutos en el polo posterior.'],
+ ['Retina','¿A qué corresponde una mancha algodonosa (exudado blando)?','Infarto de la capa de fibras nerviosas',['Depósito de lípidos por fuga','Hemorragia intrarretiniana profunda','Neovaso intrarretiniano'],'El exudado duro, en cambio, son lípidos que se escapan del capilar e indican edema.'],
+ ['Retina','La regla 4-2-1 sirve para definir…','Retinopatía no proliferativa severa',['Retinopatía proliferativa','Edema macular clínicamente significativo','Retinopatía no proliferativa leve'],'Hemorragias en 4 cuadrantes, rosario venoso en 2 o IRMA en 1.'],
+ ['Retina','¿Qué hallazgo define la retinopatía diabética proliferativa?','Neovascularización',['Exudados duros','Microaneurismas','Rosario venoso'],'Neovasos en el disco o en otra parte de la retina, por la liberación de VEGF.'],
+ ['Retina','¿Cuál es el tratamiento de primera línea del edema macular diabético?','Anti-VEGF intravítreo',['Panfotocoagulación periférica','Aspirina y dipiridamol','Vitrectomía'],'Ranibizumab, aflibercept, bevacizumab o faricimab. La panfotocoagulación es para la forma proliferativa.'],
+ ['Retina','¿Cuándo debe hacerse el primer tamizaje de retinopatía en la diabetes tipo 2?','Al diagnóstico y luego cada año',['A los 5 años del diagnóstico','Solo si hay baja visual','Cada 5 años'],'En la tipo 1 se empieza a los 5 años del diagnóstico; en el embarazo, cada trimestre.'],
+ ['Retina','En la clasificación de Keith-Wagener-Barker, ¿qué grado define el papiledema?','Grado IV',['Grado I','Grado II','Grado III'],'Tu «neuroangiorretinopatía». El grado III tiene hemorragias y exudados sin papiledema.'],
+ ['Retina','¿Cómo se llama el adelgazamiento de la vena donde la cruza una arteria engrosada?','Signo de Gunn',['Signo de Roth','Signo de Seidel','Signo de Dalrymple'],'Cruce arteriovenoso patológico de la retinopatía hipertensiva (grado II).'],
+ ['Retina','Las placas de Hollenhorst son émbolos de…','Colesterol',['Calcio','Fibrina y plaquetas','Grasa'],'Provienen de placas carotídeas: pide Doppler carotídeo.'],
+ ['Retina','En la retinopatía del prematuro, ¿qué etapa corresponde al desprendimiento parcial de retina?','Etapa 4',['Etapa 2','Etapa 3','Etapa 5'],'1 línea · 2 cresta · 3 proliferación extrarretiniana · 4 desprendimiento parcial · 5 total en embudo.'],
+ ['Retina','¿Cuál es el tratamiento de la retinopatía del prematuro en etapa 3 con enfermedad plus?','Láser o anti-VEGF intravítreo',['Cerclaje escleral','Observación mensual','Enucleación'],'El cerclaje y la vitrectomía se reservan para la etapa 4.'],
+ ['Retina','¿Cuál es el signo principal del retinoblastoma?','Leucocoria',['Proptosis','Ojo rojo doloroso','Nistagmo'],'El segundo signo más frecuente es el estrabismo.'],
+ ['Retina','¿Qué gen está alterado en el retinoblastoma?','RB1 (13q14)',['TP53 (17p13)','NF1 (17q11)','PAX6 (11p13)'],'Hipótesis de los dos golpes de Knudson.'],
+ ['Retina','¿Qué es el retinoblastoma trilateral?','Bilateral más tumor de la glándula pineal',['Ambos ojos más nervio óptico','Un ojo más órbita y cerebro','Tres focos tumorales en un ojo'],'Pinealoblastoma: pronóstico muy malo.'],
+ ['Retina','Ante sospecha de retinoblastoma, ¿qué procedimiento NO debe hacerse?','Biopsia del tumor',['Ultrasonido ocular','Resonancia magnética','Fondo de ojo bajo dilatación'],'La biopsia puede sembrar el tumor fuera del ojo.'],
+ ['Retina','¿En qué cuadro aparece la mancha rojo cereza?','Oclusión de la arteria central de la retina',['Oclusión de la vena central de la retina','Papiledema','Retinopatía diabética proliferativa'],'La retina isquémica se ve blanca y la fóvea, delgada, deja ver la coroides roja.'],
+ ['Retina','Un fondo de ojo en «sangre y truenos» sugiere…','Oclusión de la vena central de la retina',['Oclusión de la arteria central','Retinoblastoma','Glaucoma crónico'],'Hemorragias en flama en los cuatro cuadrantes con venas dilatadas y tortuosas.'],
+ ['Retina','¿Qué complicación temida aparece ≈ 90–100 días después de una oclusión venosa central isquémica?','Glaucoma neovascular',['Catarata','Retinoblastoma','Queratocono'],'La isquemia libera VEGF y crecen neovasos en el iris y el ángulo.'],
+ ['Retina','Las manchas de Roth se asocian con…','Endocarditis bacteriana',['Hipertensión crónica','Diabetes tipo 2','Glaucoma crónico'],'También con leucemia y anemia grave.'],
+ ['Retina','¿Qué fármaco produce maculopatía en ojo de buey?','Hidroxicloroquina',['Tamoxifeno','Etambutol','Amiodarona'],'Tamoxifeno da maculopatía cristalina, etambutol neuropatía óptica y amiodarona córnea verticilata.'],
+ ['Retina','Paciente de 72 años con oclusión arterial retiniana. ¿Qué debes descartar de inmediato?','Arteritis de células gigantes',['Esclerosis múltiple','Toxoplasmosis ocular','Miastenia gravis'],'Pide VSG y PCR; si se sospecha, esteroide sistémico urgente para proteger el otro ojo.'],
+ ['Urgencias','¿Cuál de estas es una urgencia oftalmológica verdadera?','Quemadura por álcali',['Conjuntivitis viral','Epiescleritis','Cuerpo extraño corneal superficial'],'El álcali saponifica las membranas, penetra y puede dejar daño irreversible en horas.'],
+ ['Urgencias','¿Cuál es el primer paso ante una quemadura química ocular?','Irrigación inmediata y abundante',['Medir el pH antes de actuar','Anestésico tópico y parche','Antibiótico tópico'],'Irrigar al menos 30 minutos hasta pH neutro, evertiendo los párpados.'],
+ ['Urgencias','¿Qué indica un signo de Seidel positivo?','Herida perforante con fuga de humor acuoso',['Úlcera herpética dendrítica','Ojo seco grave','Ataque agudo de glaucoma'],'El acuoso que sale diluye la fluoresceína y forma un riachuelo verde.'],
+ ['Urgencias','Usuario de lentes de contacto con úlcera corneal. ¿Agente más probable?','Pseudomonas aeruginosa',['Staphylococcus epidermidis','Chlamydia trachomatis','Adenovirus'],'Úlcera de avance rápido; requiere antibiótico tópico intensivo.'],
+ ['Urgencias','¿Qué es el hipopión?','Pus en la cámara anterior',['Sangre en la cámara anterior','Edema corneal difuso','Desprendimiento coroideo'],'La sangre en la cámara anterior es el hipema.'],
+ ['Urgencias','¿Qué agente causa la conjuntivitis hiperaguda?','Neisseria gonorrhoeae',['Adenovirus','Alergia estacional','Chlamydia trachomatis'],'Secreción purulenta abundante con riesgo de perforación corneal: ceftriaxona sistémica.'],
+ ['Urgencias','¿Qué distingue a la neuritis óptica del papiledema?','Neuritis: unilateral y con baja visual',['Papiledema: baja visual severa temprana','Neuritis: siempre bilateral','Papiledema: dolor al mover el ojo'],'El papiledema es bilateral con agudeza conservada; en el fondo de ojo pueden verse iguales.'],
+ ['Urgencias','Paciente con papiledema bilateral. ¿Qué haces antes de una punción lumbar?','Neuroimagen',['Electroencefalograma','Campimetría','Nada, puncionar de inmediato'],'Primero descartar una masa intracraneal por el riesgo de herniación.'],
+ ['Urgencias','¿Qué tóxico causa neuritis óptica bilateral?','Alcohol metílico',['Etanol','Paracetamol','Litio'],'El metanol se metaboliza a ácido fórmico, tóxico para el nervio óptico.'],
+ ['Urgencias','Ante una herida de espesor total del globo, ¿qué NO debes hacer?','Aplicar ungüento y presionar el ojo',['Colocar un escudo rígido','Mantener al paciente en ayuno','Iniciar antibiótico intravenoso'],'Presionar puede expulsar el contenido ocular. Tus notas: mantener al paciente acostado.'],
+ ['Refracción','¿Cuál es la longitud axial normal del ojo adulto?','22–24 mm',['18–20 mm','26–28 mm','30–32 mm'],'Un ojo de más de 25 mm suele ser miope.'],
+ ['Refracción','¿Cuántas dioptrías equivale aproximadamente 1 mm de longitud axial?','≈ 3 dioptrías',['≈ 1 dioptría','≈ 0.25 dioptrías','≈ 10 dioptrías'],'Por eso pequeñas diferencias de tamaño producen errores importantes.'],
+ ['Refracción','¿Con qué se corrige la miopía?','Esferas negativas',['Esferas positivas','Cilindros','Prismas de base externa'],'Lentes divergentes que llevan el foco hacia atrás, hasta la retina.'],
+ ['Refracción','Una lente formada por prismas unidos por sus bases es…','Positiva (convergente)',['Negativa (divergente)','Cilíndrica','Plana, sin poder'],'Unidos por los vértices forman una lente negativa.'],
+ ['Refracción','¿A qué edad empieza habitualmente la presbicia?','38–42 años',['20–25 años','55–60 años','Después de los 70 años'],'Se corrige con lentes positivos para cerca (bifocales o progresivos).'],
+ ['Refracción','¿Con qué se corrige el astigmatismo?','Cilindros',['Esferas negativas solas','Prismas','Bifocales'],'Puede escribirse en notación negativa o positiva; son equivalentes.'],
+ ['Refracción','¿Qué dice la regla 20-20-20 para el uso de pantallas?','Cada 20 min, mirar a 6 m por 20 s',['Cada 20 s, cerrar los ojos 20 min','Usar 20 % de brillo a 20 cm','Parpadear 20 veces cada 20 min'],'Tus notas recomiendan además un descanso de pantalla cada 45 minutos.']
 ];
-let fk=store.get('fk',{}),ftopic='Todos',fcur=null,flip=false;
-$('#ftopic').innerHTML=['Todos',...new Set(FC.map(f=>f[0]))].map(t=>`<option>${t}</option>`).join('');
-const fpool=()=>FC.map((f,i)=>i).filter(i=>ftopic==='Todos'||FC[i][0]===ftopic);
-function nextFc(){const p=fpool();const w=p.map(i=>{const s=fk[i]||0;return s>=2?1:s===1?3:s<0?8:5});let t=w.reduce((a,b)=>a+b,0)*Math.random(),k=0;
- for(;k<p.length;k++){t-=w[k];if(t<=0)break}let n=p[Math.min(k,p.length-1)];if(n===fcur&&p.length>1)n=p[(p.indexOf(n)+1)%p.length];fcur=n;flip=false;showFc()}
-function showFc(){const f=FC[fcur];$('#fc').innerHTML=`<span class="tag" style="align-self:flex-start">${f[0]}</span><div class="q">${f[1]}</div>${flip?`<div class="a">${f[2]}</div>`:'<div class="mute">Piensa tu respuesta y luego tócala para comprobar.</div>'}`;
- $('#fcflip').hidden=flip;$('#fcrate').hidden=!flip;
- const p=fpool(),k=p.filter(i=>(fk[i]||0)>=2).length;$('#fknown').textContent=k;$('#ftot').textContent=p.length;$('#fbar').style.width=(k/p.length*100)+'%'}
-const flipFc=()=>{flip=!flip;showFc()};
-$('#fc').addEventListener('click',flipFc);$('#fcflip').addEventListener('click',flipFc);$('#fc').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flipFc()}});
-$('#fcgood').addEventListener('click',()=>{fk[fcur]=Math.max(0,fk[fcur]||0)+1;store.set('fk',fk);nextFc()});
-$('#fcbad').addEventListener('click',()=>{fk[fcur]=-1;store.set('fk',fk);nextFc()});
-$('#fcskip').addEventListener('click',nextFc);
-$('#ftopic').addEventListener('change',e=>{ftopic=e.target.value;nextFc()});
-$('#freset').addEventListener('click',()=>{fk={};store.set('fk',fk);showFc()});
+let exT='Todos',ex=null,exTimer=null,exh=store.get('exh',[]);
+const exTopics=['Todos',...new Set(EX.map(x=>x[0]))];
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const secs=()=>Math.round((Date.now()-ex.t0)/1000);
+function exHist(){$('#exh').innerHTML=exh.length?exh.slice(0,8).map(h=>`<li><b>${(h.ok/h.n*10).toFixed(1)}</b> <span class="mute">· ${h.ok}/${h.n} · ${h.t} · ${h.d}</span></li>`).join(''):'<li class="mute">Aún no has hecho ningún examen.</li>'}
+function exSetup(){clearInterval(exTimer);ex=null;const cnt=t=>EX.filter(x=>t==='Todos'||x[0]===t).length;
+ $('#exm').innerHTML=`<h3>Nuevo examen</h3>
+ <label for="extopic">Tema<select id="extopic">${exTopics.map(t=>`<option value="${t}" ${t===exT?'selected':''}>${t} (${cnt(t)})</option>`).join('')}</select></label>
+ <label for="exn">Número de preguntas<select id="exn"><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option><option value="0">Todas</option></select></label>
+ <label class="chk" for="exinst"><input type="checkbox" id="exinst"> Ver la respuesta al momento (modo práctica)</label>
+ <button class="pri" id="exgo" style="width:100%;margin-top:8px">Comenzar examen</button>`;}
+function exStart(list){exT=$('#extopic')?.value||exT;
+ if(!list){const n=+($('#exn')?.value||20);list=shuffle(EX.map((x,i)=>i).filter(i=>exT==='Todos'||EX[i][0]===exT));if(n)list=list.slice(0,n)}
+ ex={qs:list.map(i=>({i,ord:shuffle([0,1,2,3])})),k:0,ans:list.map(()=>null),inst:!!$('#exinst')?.checked||!!ex?.inst,t0:Date.now()};
+ clearInterval(exTimer);exTimer=setInterval(()=>{const s=$('#extime');if(s&&ex)s.textContent=mmss(secs())},1000);exQ()}
+const opts=i=>[EX[i][2],...EX[i][3]];
+function exQ(){const q=ex.qs[ex.k],x=EX[q.i],a=ex.ans[ex.k],show=ex.inst&&a!==null,n=ex.qs.length,left=ex.ans.filter(v=>v===null).length;
+ $('#exm').innerHTML=`<div class="row" style="justify-content:space-between"><span class="tag">${x[0]}</span><span class="mute">Pregunta ${ex.k+1} de ${n} · <span id="extime">${mmss(secs())}</span></span></div>
+ <div class="bar" style="margin:10px 0 4px"><i style="width:${(n-left)/n*100}%"></i></div>
+ <h3 style="font-size:21px;line-height:1.3;margin-top:16px">${x[1]}</h3>
+ <div class="opts">${q.ord.map((j,m)=>`<button data-j="${j}" class="${a===j?'sel':''} ${show&&j===0?'good':''} ${show&&a===j&&j!==0?'wrong':''}" ${show?'disabled':''}><b>${'ABCD'[m]}.</b> ${opts(q.i)[j]}</button>`).join('')}</div>
+ ${show?`<div class="exp"><b>${a===0?'Correcto.':'Incorrecto.'}</b> ${x[4]}</div>`:''}
+ <div class="row"><button id="exprev" ${ex.k?'':'disabled'}>‹ Anterior</button><button id="exnext" class="pri" style="flex:1">${ex.k<n-1?'Siguiente ›':'Terminar y calificar'+(left?` (${left} sin responder)`:'')}</button><button id="exquit">Salir</button></div>`}
+function exEnd(){clearInterval(exTimer);const n=ex.qs.length,ok=ex.ans.filter(a=>a===0).length,cal=ok/n*10,t=secs();
+ const d=new Date();exh.unshift({d:d.toLocaleDateString('es-MX',{day:'numeric',month:'short'}),t:exT,n,ok});exh=exh.slice(0,30);store.set('exh',exh);exHist();
+ const by={};ex.qs.forEach((q,k)=>{const tp=EX[q.i][0];by[tp]=by[tp]||{n:0,ok:0};by[tp].n++;if(ex.ans[k]===0)by[tp].ok++});
+ ex.done={ok,n,t};
+ $('#exm').innerHTML=`<p class="mute" style="margin:0">Calificación</p><div class="row" style="align-items:baseline"><span class="score">${cal.toFixed(1)}</span><span class="mute">/ 10</span></div>
+ <p style="margin:6px 0 14px"><b style="color:var(--${cal>=6?'ok':'bad'})">${cal>=6?'Aprobado':'No aprobado'}</b> · ${ok} de ${n} correctas · ${mmss(t)} min</p>
+ ${Object.keys(by).length>1?Object.entries(by).map(([tp,v])=>`<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${tp}</span><span class="mute">${v.ok}/${v.n}</span></div><div class="bar"><i style="width:${v.ok/v.n*100}%"></i></div></div>`).join(''):''}
+ <div class="row" style="margin:16px 0">${ok<n?'<button id="exretry" class="pri">Repetir solo los errores</button>':''}<button id="exnew">Nuevo examen</button></div>
+ <label class="chk" for="exonly"><input type="checkbox" id="exonly" ${ok<n?'checked':''}> Mostrar solo los errores</label>
+ <ol id="exrev" class="rev"></ol>`;exRev()}
+function exRev(){const only=$('#exonly')?.checked;
+ $('#exrev').innerHTML=ex.qs.map((q,k)=>{const a=ex.ans[k],x=EX[q.i];if(only&&a===0)return '';const o=opts(q.i);
+  return `<li value="${k+1}"><b>${x[1]}</b><br>${a===0?`<span style="color:var(--ok)">✓ ${o[0]}</span>`:`<span style="color:var(--bad)">✗ ${a===null?'Sin responder':o[a]}</span><br><span style="color:var(--ok)">✓ ${o[0]}</span>`}<br><span class="mute">${x[4]}</span></li>`}).join('')}
+$('#exm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='exgo')return exStart();
+ if(b.id==='exnew')return exSetup();
+ if(b.id==='exretry'){const wrong=ex.qs.filter((q,k)=>ex.ans[k]!==0).map(q=>q.i);return exStart(shuffle(wrong))}
+ if(b.id==='exquit')return exSetup();
+ if(b.id==='exprev'){ex.k--;return exQ()}
+ if(b.id==='exnext'){if(ex.k<ex.qs.length-1){ex.k++;exQ()}else exEnd();return}
+ if(b.dataset.j!=null&&!(ex.inst&&ex.ans[ex.k]!==null)){ex.ans[ex.k]=+b.dataset.j;exQ()}
+});
+$('#exm').addEventListener('change',e=>{if(e.target.id==='exonly')exRev();if(e.target.id==='extopic')exT=e.target.value});
+$('#exhclr').addEventListener('click',()=>{exh=[];store.set('exh',exh);exHist()});
 
 /* ---------------- triage ---------------- */
 const TRI=[
@@ -637,14 +677,14 @@ const NOTES=[
 ];
 const TP={glaucoma:'Glaucoma',gpaa:'Glaucoma',gpac:'Glaucoma',gsec:'Glaucoma',estrabismo:'Estrabismo',orbita:'Órbita',rd:'Retina',hta:'Retina',rop:'Retina',rb:'Retina',ovas:'Retina',urg:'Urgencias',ref:'Refracción'};
 $('#notes').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;const t=b.dataset.t;
- if(b.dataset.go==='guardia'){$('#gtopic').value=t;gtopic=t;nextCase()}else{$('#ftopic').value=t;ftopic=t;nextFc()}
+ if(b.dataset.go==='guardia'){$('#gtopic').value=t;gtopic=t;nextCase()}else{exT=t;if(!ex||ex.done)exSetup()}
  location.hash=b.dataset.go});
 function renderNotes(q=''){q=q.trim().toLowerCase();
  const hl=s=>{if(!q)return s;const i=s.toLowerCase().indexOf(q);return i<0?s:s.slice(0,i)+'<mark>'+s.slice(i,i+q.length)+'</mark>'+s.slice(i+q.length)};
  const hit=s=>!q||s.toLowerCase().includes(q);
  const out=NOTES.map(n=>{const m=n.m.filter(hit),c=n.c.filter(hit),x=(n.x||[]).filter(hit);if(q&&!m.length&&!c.length&&!x.length&&!hit(n.t))return '';
   const mm=q&&hit(n.t)&&!m.length&&!c.length?n.m:m,cc=q&&hit(n.t)&&!m.length&&!c.length?n.c:c;
-  return `<article class="topic" id="n-${n.id}"><h2>${hl(n.t)}</h2><div class="cols"><div><h3>De tus notas</h3><ul>${mm.map(s=>`<li>${hl(s)}</li>`).join('')||'<li class="mute">Sin coincidencias aquí.</li>'}</ul></div><div><h3>Complemento</h3><ul>${cc.map(s=>`<li>${hl(s)}</li>`).join('')||'<li class="mute">Sin coincidencias aquí.</li>'}</ul></div></div>${x.map(s=>`<p class="fix"><b>Para precisar:</b> ${hl(s)}</p>`).join('')}<p class="row" style="margin-top:14px"><span class="mute">Practicar ${TP[n.id].toLowerCase()}:</span><button data-go="guardia" data-t="${TP[n.id]}">Casos clínicos</button><button data-go="tarjetas" data-t="${TP[n.id]}">Tarjetas</button></p></article>`}).join('');
+  return `<article class="topic" id="n-${n.id}"><h2>${hl(n.t)}</h2><div class="cols"><div><h3>De tus notas</h3><ul>${mm.map(s=>`<li>${hl(s)}</li>`).join('')||'<li class="mute">Sin coincidencias aquí.</li>'}</ul></div><div><h3>Complemento</h3><ul>${cc.map(s=>`<li>${hl(s)}</li>`).join('')||'<li class="mute">Sin coincidencias aquí.</li>'}</ul></div></div>${x.map(s=>`<p class="fix"><b>Para precisar:</b> ${hl(s)}</p>`).join('')}<p class="row" style="margin-top:14px"><span class="mute">Practicar ${TP[n.id].toLowerCase()}:</span><button data-go="guardia" data-t="${TP[n.id]}">Casos clínicos</button><button data-go="examen" data-t="${TP[n.id]}">Examen</button></p></article>`}).join('');
  $('#notes').innerHTML=out||'<p class="mute" style="margin-top:24px">Nada coincide con esa búsqueda.</p>';
 }
 $('#toc').innerHTML=NOTES.map(n=>`<a href="#apuntes" data-n="${n.id}">${n.t}</a>`).join('');
@@ -654,14 +694,14 @@ $('#q').addEventListener('input',e=>renderNotes(e.target.value));
 /* ---------------- teclado ---------------- */
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(view==='guardia'){const bs=[...document.querySelectorAll('#case .opts button')];if(/^[1-4]$/.test(k)&&bs[k-1]&&!bs[k-1].disabled){bs[k-1].click()}else if(k==='enter'&&$('#cnext')){e.preventDefault();$('#cnext').click()}}
- else if(view==='tarjetas'&&e.target.id!=='fc'){if(k===' '){e.preventDefault();flipFc()}else if(flip&&k==='1')$('#fcbad').click();else if(flip&&k==='2')$('#fcgood').click()}
+ else if(view==='examen'&&ex&&!ex.done){const bs=[...document.querySelectorAll('#exm .opts button')];if(/^[1-4]$/.test(k)&&bs[k-1]&&!bs[k-1].disabled)bs[k-1].click();else if(k==='enter'){e.preventDefault();$('#exnext')?.click()}else if(k==='arrowleft'&&!$('#exprev')?.disabled)$('#exprev')?.click()}
  else if(view==='triage'){if(k==='v'&&!$('#tv').disabled)$('#tv').click();else if(k==='r'&&!$('#tr').disabled)$('#tr').click();else if(k==='enter'&&!$('#tnext').hidden){e.preventDefault();$('#tnext').click()}}
  else if(view==='fondo'&&!quiz){if(k==='arrowright')step(1);else if(k==='arrowleft')step(-1);else if(/^[1-9]$/.test(k))pick(+k-1)}
 });
 
 /* ---------------- start ---------------- */
 showScen(SC[2]);
-gstat();nextCase();nextFc();triReset();renderNotes();route();
+gstat();nextCase();exSetup();exHist();triReset();renderNotes();route();
 }
 </script>
 </body>
