@@ -181,7 +181,7 @@ footer{border-top:2px solid var(--line)}
   <div class="card" id="exm"></div>
   <div>
    <h2>Examen de opción múltiple</h2>
-   <p>Elige tema y número de preguntas. Como en un examen real, se califica al final y luego revisas cada pregunta con su explicación. Si prefieres aprender sobre la marcha, activa «Ver la respuesta al momento».</p>
+   <p>Elige tema y número de preguntas. Al elegir una opción te dice al instante si es correcta y por qué; puedes cambiarla cuantas veces quieras antes de calificar. Para simular un examen real sin pistas, desmarca «Decirme al momento si acerté».</p>
    <p class="mute kbd">Teclado: 1–4 elige A–D · Enter siguiente · ← anterior</p>
    <h3 style="margin-top:22px">Tus intentos</h3>
    <ul id="exh" class="hist"></ul>
@@ -545,7 +545,7 @@ const EX=[
  ['Refracción','¿Con qué se corrige el astigmatismo?','Cilindros',['Esferas negativas solas','Prismas','Bifocales'],'Puede escribirse en notación negativa o positiva; son equivalentes.'],
  ['Refracción','¿Qué dice la regla 20-20-20 para el uso de pantallas?','Cada 20 min, mirar a 6 m por 20 s',['Cada 20 s, cerrar los ojos 20 min','Usar 20 % de brillo a 20 cm','Parpadear 20 veces cada 20 min'],'Tus notas recomiendan además un descanso de pantalla cada 45 minutos.']
 ];
-let exT='Todos',ex=null,exTimer=null,exh=store.get('exh',[]);
+let exInst=store.get('exinst',true),exT='Todos',ex=null,exTimer=null,exh=store.get('exh',[]);
 const exTopics=['Todos',...new Set(EX.map(x=>x[0]))];
 const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const secs=()=>Math.round((Date.now()-ex.t0)/1000);
@@ -554,26 +554,27 @@ function exSetup(){clearInterval(exTimer);ex=null;const cnt=t=>EX.filter(x=>t===
  $('#exm').innerHTML=`<h3>Nuevo examen</h3>
  <label for="extopic">Tema<select id="extopic">${exTopics.map(t=>`<option value="${t}" ${t===exT?'selected':''}>${t} (${cnt(t)})</option>`).join('')}</select></label>
  <label for="exn">Número de preguntas<select id="exn"><option value="10">10</option><option value="20" selected>20</option><option value="40">40</option><option value="0">Todas</option></select></label>
- <label class="chk" for="exinst"><input type="checkbox" id="exinst"> Ver la respuesta al momento (modo práctica)</label>
+ <label class="chk" for="exinst"><input type="checkbox" id="exinst" ${exInst?'checked':''}> Decirme al momento si acerté y por qué</label>
  <button class="pri" id="exgo" style="width:100%;margin-top:8px">Comenzar examen</button>`;}
 function exStart(list){exT=$('#extopic')?.value||exT;
  if(!list){const n=+($('#exn')?.value||20);list=shuffle(EX.map((x,i)=>i).filter(i=>exT==='Todos'||EX[i][0]===exT));if(n)list=list.slice(0,n)}
- ex={qs:list.map(i=>({i,ord:shuffle([0,1,2,3])})),k:0,ans:list.map(()=>null),inst:!!$('#exinst')?.checked||!!ex?.inst,t0:Date.now()};
+ if($('#exinst')){exInst=$('#exinst').checked;store.set('exinst',exInst)}
+ ex={qs:list.map(i=>({i,ord:shuffle([0,1,2,3])})),k:0,ans:list.map(()=>null),first:list.map(()=>null),inst:exInst,t0:Date.now()};
  clearInterval(exTimer);exTimer=setInterval(()=>{const s=$('#extime');if(s&&ex)s.textContent=mmss(secs())},1000);exQ()}
 const opts=i=>[EX[i][2],...EX[i][3]];
 function exQ(){const q=ex.qs[ex.k],x=EX[q.i],a=ex.ans[ex.k],show=ex.inst&&a!==null,n=ex.qs.length,left=ex.ans.filter(v=>v===null).length;
  $('#exm').innerHTML=`<div class="row" style="justify-content:space-between"><span class="tag">${x[0]}</span><span class="mute">Pregunta ${ex.k+1} de ${n} · <span id="extime">${mmss(secs())}</span></span></div>
  <div class="bar" style="margin:10px 0 4px"><i style="width:${(n-left)/n*100}%"></i></div>
  <h3 style="font-size:21px;line-height:1.3;margin-top:16px">${x[1]}</h3>
- <div class="opts">${q.ord.map((j,m)=>`<button data-j="${j}" class="${a===j?'sel':''} ${show&&j===0?'good':''} ${show&&a===j&&j!==0?'wrong':''}" ${show?'disabled':''}><b>${'ABCD'[m]}.</b> ${opts(q.i)[j]}</button>`).join('')}</div>
- ${show?`<div class="exp"><b>${a===0?'Correcto.':'Incorrecto.'}</b> ${x[4]}</div>`:''}
+ <div class="opts">${q.ord.map((j,m)=>`<button data-j="${j}" class="${a===j?'sel':''} ${show&&a===j&&j===0?'good':''} ${show&&a===j&&j!==0?'wrong':''}"><b>${'ABCD'[m]}.</b> ${opts(q.i)[j]}</button>`).join('')}</div>
+ ${show?(a===0?`<div class="exp" style="border-color:var(--ok)"><b style="color:var(--ok)">✓ Correcto.</b> ${x[4]}</div>`:`<div class="exp" style="border-color:var(--bad)"><b style="color:var(--bad)">✗ Incorrecto.</b> «${opts(q.i)[a]}» no es la respuesta. ${x[4]} <span class="mute">Puedes cambiar tu respuesta; la calificación final cuenta tu última elección.</span></div>`):''}
  <div class="row"><button id="exprev" ${ex.k?'':'disabled'}>‹ Anterior</button><button id="exnext" class="pri" style="flex:1">${ex.k<n-1?'Siguiente ›':'Terminar y calificar'+(left?` (${left} sin responder)`:'')}</button><button id="exquit">Salir</button></div>`}
 function exEnd(){clearInterval(exTimer);const n=ex.qs.length,ok=ex.ans.filter(a=>a===0).length,cal=ok/n*10,t=secs();
  const d=new Date();exh.unshift({d:d.toLocaleDateString('es-MX',{day:'numeric',month:'short'}),t:exT,n,ok});exh=exh.slice(0,30);store.set('exh',exh);exHist();
  const by={};ex.qs.forEach((q,k)=>{const tp=EX[q.i][0];by[tp]=by[tp]||{n:0,ok:0};by[tp].n++;if(ex.ans[k]===0)by[tp].ok++});
  ex.done={ok,n,t};
  $('#exm').innerHTML=`<p class="mute" style="margin:0">Calificación</p><div class="row" style="align-items:baseline"><span class="score">${cal.toFixed(1)}</span><span class="mute">/ 10</span></div>
- <p style="margin:6px 0 14px"><b style="color:var(--${cal>=6?'ok':'bad'})">${cal>=6?'Aprobado':'No aprobado'}</b> · ${ok} de ${n} correctas · ${mmss(t)} min</p>
+ <p style="margin:6px 0 14px"><b style="color:var(--${cal>=6?'ok':'bad'})">${cal>=6?'Aprobado':'No aprobado'}</b> · ${ok} de ${n} correctas · ${mmss(t)} min${ex.inst?`<br><span class="mute">Acertaste ${ex.first.filter(a=>a===0).length} de ${n} al primer intento.</span>`:''}</p>
  ${Object.keys(by).length>1?Object.entries(by).map(([tp,v])=>`<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${tp}</span><span class="mute">${v.ok}/${v.n}</span></div><div class="bar"><i style="width:${v.ok/v.n*100}%"></i></div></div>`).join(''):''}
  <div class="row" style="margin:16px 0">${ok<n?'<button id="exretry" class="pri">Repetir solo los errores</button>':''}<button id="exnew">Nuevo examen</button></div>
  <label class="chk" for="exonly"><input type="checkbox" id="exonly" ${ok<n?'checked':''}> Mostrar solo los errores</label>
@@ -588,7 +589,7 @@ $('#exm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.id==='exquit')return exSetup();
  if(b.id==='exprev'){ex.k--;return exQ()}
  if(b.id==='exnext'){if(ex.k<ex.qs.length-1){ex.k++;exQ()}else exEnd();return}
- if(b.dataset.j!=null&&!(ex.inst&&ex.ans[ex.k]!==null)){ex.ans[ex.k]=+b.dataset.j;exQ()}
+ if(b.dataset.j!=null){const j=+b.dataset.j;ex.ans[ex.k]=j;if(ex.first[ex.k]===null)ex.first[ex.k]=j;exQ()}
 });
 $('#exm').addEventListener('change',e=>{if(e.target.id==='exonly')exRev();if(e.target.id==='extopic')exT=e.target.value});
 $('#exhclr').addEventListener('click',()=>{exh=[];store.set('exh',exh);exHist()});
