@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repaso de oftalmología</title>
+<meta name="claude:search" content="Herramienta de estudio de oftalmología en español con un fondo de ojo dibujado e interactivo: se elige un escenario (retinopatía diabética, hipertensiva, oclusiones, papiledema, glaucoma) y se tocan los hallazgos para aprenderlos. Incluye casos clínicos tipo guardia, tarjetas de memoria, un juego de triage de urgencias y apuntes ampliados. Parecido a un banco de preguntas o flashcards de medicina, con fondo rojo retiniano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#150b09);--ink:light-dark(#1a1210,#f7ece8);--mute:light-dark(#6b5a55,#bfa9a2);
+--red:light-dark(#8e2414,#4a120a);--redink:#fff4ef;--disc:#f2c14e;--pan:light-dark(#fbeae5,#24130f);--line:light-dark(#ead3cc,#3b2420);
+--ok:light-dark(#1d7a4a,#5fd39a);--bad:light-dark(#c0261b,#ff7a6e);--chip:light-dark(#ffffff,#2d1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(26px,3.6vw,38px)}h3{font-size:21px}
+.band{padding-block:clamp(22px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--red);color:var(--redink)}
+header .band{padding-bottom:0}
+header p{margin:8px 0 0;max-width:62ch;opacity:.9}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:22px;scrollbar-width:none}
+nav a{flex:none;color:var(--redink);text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a span{display:block;font-weight:400;font-size:13px;opacity:.8}
+@media(max-width:600px){nav{flex-wrap:wrap;padding-bottom:14px}nav a{border-radius:10px;padding:10px 14px;background:rgba(0,0,0,.2)}nav a span{display:none}}
+#eye .pin{cursor:pointer}
+#eye .pin .hit{fill:transparent}
+#eye .pin .dot{fill:#1a0d0a;stroke:#fff;stroke-width:2}
+#eye .pin text{fill:#fff;font:700 13px "Source Sans 3",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#eye .pin.on .dot{fill:#f2c14e;stroke:#1a0d0a}
+#eye .pin.on text{fill:#1a0d0a}
+.finds .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1a0d0a;color:#fff;margin-right:8px;font-size:14px}
+.finds button[aria-pressed=true] .n{background:#1a0d0a}
+.steps{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px}
+.kbd{font-size:14px}
+@media(hover:none){.kbd{display:none}}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--disc);outline-offset:2px}
+section[hidden]{display:none}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--chip);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mute{color:var(--mute)}
+small{font-size:14px}
+/* fondo */
+#fondo{background:var(--red);color:var(--redink)}
+#fondo .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:start}
+@media(max-width:820px){#fondo .grid{grid-template-columns:minmax(0,1fr)}}
+#eye{width:100%;max-width:560px;display:block;margin:0 auto;aspect-ratio:1}
+#eye .f{cursor:pointer}
+#eye.dim .f:not(.on){opacity:.3}
+#eye .f.on{filter:drop-shadow(0 0 2.5px #fff) drop-shadow(0 0 1px #fff)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:transparent;color:var(--redink);border-color:rgba(255,240,235,.35);padding:6px 12px}
+.chips button[aria-pressed=true]{background:var(--redink);color:#5a150b;border-color:var(--redink)}
+#fondo h2{margin:18px 0 6px}
+.finds{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}
+.finds button{width:100%;text-align:left;background:rgba(0,0,0,.18);color:var(--redink);border-color:transparent}
+.finds button[aria-pressed=true]{background:var(--disc);color:#2a1606}
+#fdesc{background:rgba(0,0,0,.22);border-radius:14px;padding:14px 16px;min-height:96px}
+#fdesc b{color:var(--disc)}
+#quizbox .opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+#quizbox .opt button{background:rgba(0,0,0,.2);color:var(--redink);border-color:rgba(255,240,235,.3)}
+#quizbox .opt button.good{background:#1d7a4a;border-color:#1d7a4a}
+#quizbox .opt button.wrong{background:#c0261b;border-color:#c0261b}
+#fondo .ghost{background:transparent;color:var(--redink);border-color:rgba(255,240,235,.5)}
+#fondo .pri{background:var(--disc);color:#2a1606;border-color:var(--disc)}
+/* generic panels */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pan);border-radius:16px;padding:clamp(16px,3vw,28px)}
+.score{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(40px,7vw,64px);line-height:1}
+.opts{display:grid;gap:8px;margin:14px 0}
+.opts button{text-align:left;width:100%}
+.opts button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--chip))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--chip))}
+.exp{border-left:4px solid var(--ink);padding:4px 0 4px 14px;margin:10px 0}
+.tag{display:inline-block;font-size:14px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+/* tarjetas */
+#fc{min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:14px;cursor:pointer;border:2px solid var(--line)}
+#fc .q{font-size:clamp(20px,2.6vw,26px);font-weight:700;line-height:1.25}
+#fc .a{font-size:18px;border-top:2px dashed var(--line);padding-top:14px}
+/* triage */
+#tri .item{font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.2;min-height:3.2em}
+.big2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.big2 button{min-height:64px;font-size:18px}
+#trilog{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+#trilog li{display:flex;gap:8px;align-items:baseline}
+#trilog .k{font-weight:800;width:1.2em;flex:none}
+/* apuntes */
+.toc{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.toc a{flex:none;color:var(--ink);font-weight:700;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:8px 14px}
+.topic{border-top:4px solid var(--ink);padding-top:18px;margin-top:34px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:12px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{font-size:17px;margin-bottom:6px}
+.cols ul{margin:0;padding-left:20px}.cols li{margin:3px 0}
+.fix{background:color-mix(in srgb,var(--disc) 30%,var(--bg));border-radius:12px;padding:10px 14px;margin-top:12px}
+.fix b{font-weight:700}
+mark{background:color-mix(in srgb,var(--disc) 60%,transparent);color:inherit}
+footer{border-top:2px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="band wrap">
+  <h1>Repaso de oftalmología</h1>
+  <p>Glaucoma, estrabismo, órbita, retina, urgencias y refracción. Toca el fondo de ojo, resuelve guardias, repasa tarjetas y clasifica urgencias. Funciona en cualquier teléfono o computadora con el enlace.</p>
+  <nav id="nav">
+   <a href="#fondo">Fondo de ojo<span>Toca y aprende</span></a>
+   <a href="#guardia">Guardia<span>Casos clínicos</span></a>
+   <a href="#tarjetas">Tarjetas<span>Memoriza</span></a>
+   <a href="#triage">Triage<span>¿Es urgente?</span></a>
+   <a href="#apuntes">Apuntes<span>Lee y busca</span></a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<section id="fondo" class="band">
+ <div class="wrap grid">
+  <div>
+   <svg id="eye" viewBox="0 0 400 400" role="img" aria-label="Fondo de ojo dibujado"></svg>
+   <div class="steps" id="snav"><button id="sprev" class="ghost" aria-label="Escenario anterior">‹ Anterior</button><span id="scount" style="font-weight:700;min-width:4em;text-align:center"></span><button id="snext" class="ghost" aria-label="Escenario siguiente">Siguiente ›</button></div>
+   <p class="row" style="justify-content:center;margin:10px 0 0"><small style="opacity:.8">Esquema didáctico, no una fotografía. Ojo derecho: disco a la derecha (nasal), mácula a la izquierda (temporal).</small></p>
+  </div>
+  <div>
+   <div class="row" style="justify-content:space-between">
+    <span style="font-weight:700">Escenario</span>
+    <button id="qbtn" class="pri">Adivina el fondo</button>
+   </div>
+   <div id="scen" class="chips" style="margin-top:10px"></div>
+   <div id="explore">
+    <h2 id="stitle"></h2>
+    <p id="ssub" style="margin:0;opacity:.9"></p>
+    <ul id="finds" class="finds"></ul>
+    <div id="fdesc"></div>
+   </div>
+   <div id="quizbox" hidden>
+    <h2>¿Qué fondo de ojo es?</h2>
+    <p id="qmsg" style="margin:0;opacity:.9">Observa el dibujo y elige el diagnóstico.</p>
+    <div id="qopt" class="opt"></div>
+    <div class="row" style="margin-top:12px"><button id="qnext" class="ghost">Otro</button><button id="qexit" class="ghost">Volver a explorar</button><span id="qscore" style="font-weight:700"></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="guardia" class="band" hidden>
+ <div class="wrap two">
+  <div class="card" id="case"></div>
+  <div>
+   <h2>Turno de guardia</h2>
+   <p>Llegan pacientes uno por uno. Lee el caso, elige el diagnóstico y luego la conducta. Después de cada respuesta verás por qué.</p>
+   <p class="mute kbd">Teclado: 1–4 elige A–D · Enter continúa</p>
+   <div class="row" style="margin:14px 0"><span class="score" id="gsc">0</span><span class="mute">aciertos de <span id="gtot">0</span> preguntas</span></div>
+   <div class="bar"><i id="gbar" style="width:0"></i></div>
+   <p class="mute" style="margin-top:6px"><span id="gdone">0</span> de <span id="gall">0</span> pacientes atendidos</p>
+   <div class="row"><label for="gtopic">Tema</label><select id="gtopic"></select><button id="greset">Reiniciar turno</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="tarjetas" class="band" hidden>
+ <div class="wrap two">
+  <div>
+   <div class="card" id="fc" tabindex="0" role="button" aria-label="Tarjeta: toca para ver la respuesta"></div>
+   <div class="row" style="margin-top:12px">
+    <button id="fcflip" class="pri" style="flex:1">Ver respuesta</button>
+    <span id="fcrate" class="row" style="flex:1" hidden><button id="fcbad" style="flex:1">✗ Aún no</button><button id="fcgood" class="pri" style="flex:1">✓ Me la sé</button></span>
+    <button id="fcskip">Saltar</button>
+   </div>
+   <p class="mute kbd">Teclado: espacio voltea · 1 aún no · 2 me la sé</p>
+  </div>
+  <div>
+   <h2>Tarjetas de memoria</h2>
+   <p>Lee la pregunta, piensa la respuesta y toca la tarjeta para comprobar. Las que marcas «aún no» vuelven a salir pronto; las que te sabes salen menos.</p>
+   <div class="row" style="margin:12px 0"><label for="ftopic">Tema</label><select id="ftopic"></select></div>
+   <div class="row" style="margin:14px 0"><span class="score" id="fknown">0</span><span class="mute">de <span id="ftot">0</span> tarjetas dominadas en este tema</span></div>
+   <div class="bar"><i id="fbar" style="width:0"></i></div>
+   <p><button id="freset">Borrar mi progreso de tarjetas</button></p>
+   <p class="mute"><small>El progreso se guarda solo en este navegador.</small></p>
+  </div>
+ </div>
+</section>
+
+<section id="triage" class="band" hidden>
+ <div class="wrap two">
+  <div class="card" id="tri">
+   <p class="mute" style="margin:0 0 6px">Llega a urgencias con…</p>
+   <div class="item" id="titem"></div>
+   <div class="big2" style="margin-top:16px"><button id="tv" class="pri">Verdadera: actuar ya</button><button id="tr">Relativa: hay margen</button></div>
+   <p class="mute kbd" style="margin:8px 0 0">Teclado: V verdadera · R relativa · Enter siguiente</p>
+   <div id="tfb" class="exp" hidden></div>
+   <p><button id="tnext" hidden>Siguiente</button></p>
+  </div>
+  <div>
+   <h2>¿Verdadera o relativa?</h2>
+   <p>Verdadera: la visión o el ojo se pierden en minutos u horas si no actúas. Relativa: requiere atención pronta, pero hay margen.</p>
+   <div class="row" style="margin:14px 0"><span class="score" id="tsc">0/0</span><button id="treset">Reiniciar</button></div>
+   <ul id="trilog"></ul>
+  </div>
+ </div>
+</section>
+
+<section id="apuntes" class="band" hidden>
+ <div class="wrap">
+  <div class="row" style="justify-content:space-between">
+   <h2>Apuntes ampliados</h2>
+   <input id="q" type="search" placeholder="Buscar: manitol, leucocoria, Haab…" aria-label="Buscar en apuntes" style="flex:1 1 260px;max-width:420px">
+  </div>
+  <p class="mute" style="margin:8px 0 14px">Cada tema tiene dos columnas: lo que está en tus notas (ordenado y con ortografía corregida) y el complemento. Los recuadros amarillos señalan puntos que conviene precisar frente a la literatura actual.</p>
+  <div class="toc" id="toc"></div>
+  <div id="notes"></div>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap mute"><small>Material de estudio a partir de apuntes de clase, complementado con literatura oftalmológica general (AAO, ETDRS, ICROP3, ONTT). Las dosis y protocolos cambian entre instituciones: confírmalos con tu docente y la guía vigente antes de usarlos con pacientes.</small></div>
+</footer>
+
+<script>
+{
+/* ---------------- storage ---------------- */
+const store={get(k,d){try{const v=localStorage.getItem('oft-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('oft-'+k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------------- routing ---------------- */
+const views=['fondo','guardia','tarjetas','triage','apuntes'];let view='fondo';
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'fondo';view=v;
+ views.forEach(x=>{$('#'+x).hidden=x!==v});
+ document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+/* ---------------- fundus drawing ---------------- */
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const VES=[
+ ['v','M262,192 C240,150 200,128 150,124 S80,140 36,172'],
+ ['a','M258,187 C236,140 196,116 146,114 S74,128 32,156'],
+ ['v','M262,210 C240,252 200,276 150,280 S80,266 36,236'],
+ ['a','M258,215 C238,262 196,290 146,292 S72,280 30,252'],
+ ['v','M272,190 C290,150 320,110 352,68'],
+ ['a','M268,187 C280,140 300,100 322,48'],
+ ['v','M272,212 C292,252 322,290 354,332'],
+ ['a','M268,215 C282,262 300,302 322,354'],
+ ['a','M256,198 C232,192 206,196 184,200'],
+ ['v','M256,205 C232,212 206,214 186,212'],
+ ['v','M186,133 C176,100 166,80 148,46'],
+ ['a','M198,122 C198,94 204,70 216,36'],
+ ['v','M186,271 C180,305 168,327 148,358'],
+ ['a','M198,284 C202,314 206,336 216,366'],
+ ['v','M318,112 C340,118 362,128 390,124'],
+ ['v','M322,290 C342,284 364,276 392,282'],
+ ['a','M112,116 C100,96 92,80 80,62'],
+ ['a','M112,292 C100,312 92,328 80,346']
+];
+const DISC={x:265,y:201,r:22};const FOV={x:142,y:205};
+const g=(k,s)=>`<g class="f" data-f="${k}">${s}</g>`;
+const dots=(r,n,box,fn)=>{let s='';for(let i=0;i<n;i++){const a=r()*Math.PI*2,d=box.r0+(box.r1-box.r0)*Math.sqrt(r());s+=fn(box.x+Math.cos(a)*d,box.y+Math.sin(a)*d*.85,r,a)}return s};
+const flame=(x,y,r,len=13)=>{const ang=Math.atan2(y-DISC.y,x-DISC.x)*180/Math.PI;return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(len*.5+r()*len*.4).toFixed(1)}" ry="${(1.6+r()*1.2).toFixed(1)}" fill="#7d0c06" opacity=".9" transform="rotate(${ang.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`};
+const cotton=(x,y,r)=>`<path d="M${x-7},${y} q2,-6 7,-4 q5,-4 8,1 q4,4 -1,7 q-5,4 -9,1 q-6,1 -5,-5z" fill="#fff6e6" opacity=".88"/>`;
+const hardEx=(x,y,r)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.3+r()*1.6).toFixed(1)}" fill="#ffe27a"/>`;
+
+const SC=[
+ {id:'normal',n:'Fondo normal',sub:'Referencia: así debe verse antes de buscar patología.',v:{},cd:.3,
+  f:[{k:'disco',n:'Disco óptico',d:'Bordes nítidos, color amarillo-rosado. Excavación fisiológica (relación copa/disco) ≈ 0.3. Simétrica entre ambos ojos (diferencia &lt; 0.2).'},
+     {k:'macula',n:'Mácula y fóvea',d:'A ≈ 2.5 diámetros de disco en sentido temporal. Más oscura, sin vasos en el centro (zona avascular foveal). Reflejo foveal brillante en jóvenes.'},
+     {k:'vasos',n:'Arterias y venas',d:'Relación arteria/vena ≈ 2:3. Arterias más claras y delgadas con reflejo luminoso; venas más oscuras y gruesas. Cuatro arcadas: temporal superior e inferior, nasal superior e inferior.'}]},
+ {id:'glaucoma',n:'Glaucoma',sub:'Neuropatía óptica: daño visible en el disco.',v:{},cd:.8,
+  f:[{k:'disco',n:'Excavación aumentada',d:'Copa/disco ≥ 0.6 o asimetría &gt; 0.2 entre ojos. Tu nota: «excavación glaucomatosa mayor a 0.3». Se adelgaza el anillo neurorretiniano, primero en polos superior e inferior (regla ISNT rota).'},
+     {k:'hem',n:'Hemorragia en astilla del disco',d:'Hemorragia de Drance en el borde del disco: marcador de progresión, típico del glaucoma de tensión normal.',svg:()=>flame(DISC.x-6,DISC.y-21,()=>.5,9)},
+     {k:'vasos',n:'Vasos en bayoneta',d:'Los vasos se doblan bruscamente al caer en la copa profunda y se desplazan hacia el lado nasal.'}]},
+ {id:'rdnp',n:'Retinopatía diabética no proliferativa',sub:'«De fondo»: sin vasos nuevos. Es la más común.',v:{},cd:.3,
+  f:[{k:'ma',n:'Microaneurismas',d:'Primer signo clínico. Pérdida de pericitos → la pared capilar se abomba (tu nota: «se hace un abombamiento»). Puntos rojos diminutos.',svg:r=>dots(r,26,{x:160,y:200,r0:20,r1:95},(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5" fill="#6a0805"/>`)},
+     {k:'hp',n:'Hemorragias puntiformes y en mancha',d:'Hemorragias intrarretinianas profundas (capa nuclear externa), redondas. En 4 cuadrantes cuentan para la regla 4-2-1 (RDNP severa).',svg:r=>dots(r,12,{x:190,y:200,r0:40,r1:140},(x,y,r)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3+r()*2.5).toFixed(1)}" fill="#6f0a06" opacity=".9"/>`)},
+     {k:'ed',n:'Exudados duros',d:'Lípidos y proteínas que se escapan del capilar: indican edema (tu nota: «exudado duro = edema»). Amarillos, de bordes nítidos, a veces en anillo (circinado).',svg:r=>dots(r,30,{x:FOV.x+8,y:FOV.y-4,r0:22,r1:38},hardEx)},
+     {k:'macula',n:'Edema macular diabético',d:'Engrosamiento de la retina en la mácula; puede aparecer en cualquier etapa. Es la causa más frecuente de baja visual en el diabético. Se confirma con OCT; tratamiento de primera línea: anti-VEGF intravítreo.'}]},
+ {id:'rdp',n:'Retinopatía diabética proliferativa',sub:'Neovascularización por isquemia retiniana (VEGF).',v:{},cd:.3,
+  f:[{k:'nvd',n:'Neovasos en el disco (NVD)',d:'Vasos finos y desordenados sobre el disco. Frágiles: sangran hacia el vítreo.',svg:()=>`<path d="M250,190 q6,-8 12,0 t12,2 M252,206 q5,7 11,0 t12,-2 M258,196 q-4,5 2,9 t8,-3 M246,199 q8,-3 10,4" stroke="#ff3b2a" stroke-width="1.2" fill="none"/>`},
+     {k:'nve',n:'Neovasos en otra parte (NVE)',d:'Brotes a lo largo de las arcadas, crecen hacia el vítreo usando la hialoides como andamio.',svg:()=>`<path d="M120,122 q5,-9 10,0 t10,0 t10,0 M118,286 q5,8 10,0 t10,0 t10,0" stroke="#ff3b2a" stroke-width="1.2" fill="none"/>`},
+     {k:'hv',n:'Hemorragia prerretiniana / vítrea',d:'Sangre retrohialoidea en «quilla de barco» (nivel horizontal). En el vítreo, las fibras de colágeno se llenan de eritrocitos (tu nota: «cuerdas de guitarra»). Si no deja ver el fondo, se pide USG ocular.',svg:()=>`<path d="M150,318 h80 a40,22 0 0 1 -80,0z" fill="#5c0603" opacity=".92"/>`},
+     {k:'pfc',n:'Cicatrices de panfotocoagulación',d:'Láser en la periferia para reducir la isquemia y el VEGF; se respeta la mácula para conservar la visión central. Varias sesiones.',svg:r=>dots(r,70,{x:200,y:200,r0:150,r1:185},(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#f0d9b5" stroke="#3a1a0e" stroke-width="1.2" opacity=".85"/>`)},
+     {k:'cw',n:'Manchas algodonosas',d:'Infartos de la capa de fibras nerviosas (tu nota: «exudado blando = infarto»). Señal de isquemia, típica de la etapa preproliferativa.',svg:()=>cotton(205,150)+cotton(190,250)}]},
+ {id:'hta',n:'Retinopatía hipertensiva',sub:'Keith-Wagener-Barker: de vasos estrechos (I) a papiledema (IV).',v:{ac:'#d0762e',aw:2.2},cd:.3,
+  f:[{k:'vasos',n:'Arterias en hilo de cobre / plata',d:'Esclerosis arteriolar: el reflejo se ensancha (cobre) y luego el vaso se ve blanco (plata). Relación A/V disminuida (1:3 o menos). Grados I–II = tu «angiopatía».'},
+     {k:'av',n:'Cruces arteriovenosos patológicos',d:'Signo de Gunn: la vena se adelgaza o desaparece donde la cruza la arteria engrosada. Signo de Salus: la vena se desvía en el cruce.',svg:()=>`<path d="M206,96 C210,120 216,140 222,170" stroke="#d0762e" stroke-width="2.4" fill="none"/><circle cx="214" cy="133" r="4.5" fill="#cf4a22"/>`},
+     {k:'fl',n:'Hemorragias en flama',d:'Superficiales, en la capa de fibras nerviosas, siguen su trayecto radial. Grado III = tu «angiorretinopatía».',svg:r=>dots(r,9,{x:DISC.x-10,y:DISC.y,r0:30,r1:80},(x,y,r)=>flame(x,y,r))},
+     {k:'cw',n:'Manchas algodonosas',d:'Microinfartos por isquemia. También grado III.',svg:()=>cotton(225,145)+cotton(222,262)+cotton(300,175)},
+     {k:'est',n:'Estrella macular',d:'Exudados duros en disposición radial alrededor de la fóvea (capa de Henle). Aparece en HTA maligna; tu nota la menciona como «maculopatía / estrella macular».',svg:()=>{let s='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2;for(let j=0;j<3;j++){const d=12+j*6;s+=`<circle cx="${(FOV.x+Math.cos(a)*d).toFixed(1)}" cy="${(FOV.y+Math.sin(a)*d).toFixed(1)}" r="1.6" fill="#ffe27a"/>`}}return s}}]},
+ {id:'oacr',n:'Oclusión de la arteria central',sub:'Urgencia verdadera: pérdida súbita, indolora, unilateral.',v:{dash:'7 4',aw:2.2},cd:.3,pale:true,
+  f:[{k:'pal',n:'Retina blanca y edematosa',d:'Edema isquémico de las capas internas: la retina se ve lechosa. Tu nota: «retina blanca y edematosa».'},
+     {k:'cereza',n:'Mancha rojo cereza',d:'En la fóvea la retina es delgada y se sigue viendo la coroides sana: contraste rojo sobre fondo blanco.',svg:()=>`<circle cx="${FOV.x}" cy="${FOV.y}" r="7" fill="#d8180c"/>`},
+     {k:'vasos',n:'Arterias filiformes, columna segmentada',d:'Flujo interrumpido: la sangre se ve «en vagones de tren».'},
+     {k:'emb',n:'Placa de Hollenhorst',d:'Émbolo de colesterol brillante en una bifurcación arterial, procedente de la carótida. Pide Doppler carotídeo y valoración cardiovascular.',svg:()=>`<rect x="192" y="118" width="6" height="4" rx="1.5" fill="#fff7a8" transform="rotate(-20 195 120)"/>`}]},
+ {id:'ovcr',n:'Oclusión de la vena central',sub:'«Sangre y truenos»: hemorragias en los cuatro cuadrantes.',v:{vw:7,vc:'#4f0806'},cd:.3,swollen:true,
+  f:[{k:'fl',n:'Hemorragias en flama en 4 cuadrantes',d:'La vena «revienta» y la sangre se extiende por todos lados (tu nota). En la forma isquémica son extensas y oscuras.',svg:r=>dots(r,46,{x:200,y:200,r0:28,r1:178},(x,y,r)=>flame(x,y,r,16))},
+     {k:'vasos',n:'Venas dilatadas y tortuosas',d:'Estasis venosa. Típica de la retinopatía venosa de estasis (forma no isquémica, mejor pronóstico en jóvenes).'},
+     {k:'disco',n:'Edema de disco',d:'Bordes borrosos por congestión venosa.'},
+     {k:'cw',n:'Manchas algodonosas',d:'Más de 10 sugieren forma isquémica, con riesgo de glaucoma neovascular («glaucoma de los 90-100 días»).',svg:()=>cotton(200,160)+cotton(215,245)+cotton(300,150)+cotton(110,250)}]},
+ {id:'papil',n:'Papiledema',sub:'Edema bilateral del disco por hipertensión intracraneal.',v:{},cd:0,swollen:true,big:true,
+  f:[{k:'disco',n:'Bordes borrados, disco elevado',d:'Sin bordes y sin excavación visible (tu nota). Se ve igual que la neuritis óptica, pero aquí es bilateral y la agudeza visual se conserva (20/20) hasta fases tardías.'},
+     {k:'pp',n:'Hemorragias peripapilares',d:'En flama, alrededor del disco.',svg:r=>dots(r,8,{x:DISC.x,y:DISC.y,r0:28,r1:40},(x,y,r)=>flame(x,y,r,10))},
+     {k:'vasos',n:'Vasos ocultos en el borde',d:'Los vasos desaparecen bajo el tejido edematoso al cruzar el margen del disco; se pierde el pulso venoso espontáneo.'}]},
+ {id:'cloro',n:'Maculopatía por cloroquina',sub:'Toxicidad por uso prolongado (hidroxi)cloroquina.',v:{},cd:.3,
+  f:[{k:'buey',n:'Ojo de buey',d:'Anillo de despigmentación alrededor de la fóvea, que queda respetada en el centro. Irreversible: por eso el tamizaje.',svg:()=>`<circle cx="${FOV.x}" cy="${FOV.y}" r="22" fill="none" stroke="#f3b089" stroke-width="9" opacity=".8"/><circle cx="${FOV.x}" cy="${FOV.y}" r="30" fill="none" stroke="#5a1408" stroke-width="3" opacity=".7"/>`},
+     {k:'macula',n:'Fóvea respetada al inicio',d:'La agudeza central se mantiene hasta tarde; antes aparecen escotomas paracentrales (campo visual 10-2) y cambios en OCT.'}]},
+ {id:'rb',n:'Retinoblastoma',sub:'Tumor intraocular maligno más frecuente en la infancia.',v:{},cd:.3,
+  f:[{k:'masa',n:'Masa blanca en «coliflor»',d:'Tumor blanco-amarillento, lobulado. Es lo que produce la leucocoria (reflejo pupilar blanco, «ojo de gato»).',svg:()=>{let s='';[[110,170,26],[132,152,20],[90,150,18],[128,188,18],[96,190,17],[112,138,14]].forEach(([x,y,r])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#f6efe2"/>`);return s+`<path d="M200,128 C170,130 150,140 135,150" stroke="#a8180f" stroke-width="3" fill="none"/>`}},
+     {k:'calc',n:'Calcificaciones',d:'Focos blanco-tiza dentro del tumor; en USG o TC son el dato diagnóstico (tu nota: «USG: se ven calcificaciones»).',svg:()=>`<circle cx="104" cy="160" r="3" fill="#fff"/><circle cx="122" cy="176" r="2.5" fill="#fff"/><circle cx="98" cy="182" r="2" fill="#fff"/><circle cx="128" cy="148" r="2.4" fill="#fff"/>`},
+     {k:'vasos',n:'Vasos nutricios dilatados',d:'Una arteria y una vena engrosadas llegan al tumor.'}]}
+];
+
+const PINS={normal:{disco:[265,170],macula:[142,170],vasos:[100,128]},
+ glaucoma:{disco:[296,201],hem:[255,165],vasos:[200,120]},
+ rdnp:{ma:[78,226],hp:[230,268],ed:[150,152],macula:[118,214]},
+ rdp:{nvd:[265,168],nve:[135,100],hv:[190,322],pfc:[48,200],cw:[215,165]},
+ hta:{vasos:[90,128],av:[232,110],fl:[312,232],cw:[222,282],est:[142,205]},
+ oacr:{pal:[300,300],cereza:[142,182],vasos:[100,110],emb:[180,100]},
+ ovcr:{fl:[100,140],vasos:[160,292],disco:[265,201],cw:[300,170]},
+ papil:{disco:[265,201],pp:[265,158],vasos:[312,240]},
+ cloro:{buey:[142,166],macula:[142,205]},
+ rb:{masa:[78,128],calc:[116,200],vasos:[178,120]}};
+SC.forEach(s=>s.f.forEach(f=>f.p=PINS[s.id]?.[f.k]));
+function drawEye(sc,seed=7,pins=true){
+ const r=rng(seed),v=Object.assign({ac:'#b51d12',vc:'#690d0a',aw:3.3,vw:4.8,dash:''},sc.v);
+ let s=`<defs><radialGradient id="gf" cx="45%" cy="50%" r="58%"><stop offset="0" stop-color="#e46a33"/><stop offset=".65" stop-color="#c4421f"/><stop offset="1" stop-color="#6e1a0b"/></radialGradient>
+ <radialGradient id="gm"><stop offset="0" stop-color="#7a1e0c" stop-opacity=".9"/><stop offset="1" stop-color="#9e2f15" stop-opacity="0"/></radialGradient>
+ <radialGradient id="gp" cx="40%" cy="50%" r="55%"><stop offset="0" stop-color="#fff3ea" stop-opacity=".78"/><stop offset="1" stop-color="#fff3ea" stop-opacity=".25"/></radialGradient>
+ <clipPath id="cp"><circle cx="200" cy="200" r="188"/></clipPath><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>
+ <circle cx="200" cy="200" r="198" fill="#120604"/><g clip-path="url(#cp)"><rect width="400" height="400" fill="url(#gf)"/>`;
+ s+=g('macula',`<circle cx="${FOV.x}" cy="${FOV.y}" r="40" fill="url(#gm)"/><circle cx="${FOV.x}" cy="${FOV.y}" r="3.5" fill="#5a1306"/>`);
+ let vs='';
+ VES.filter(x=>x[0]==='v').forEach(x=>vs+=`<path d="${x[1]}" stroke="${v.vc}" stroke-width="${v.vw}" fill="none" stroke-linecap="round"/>`);
+ VES.filter(x=>x[0]==='a').forEach(x=>vs+=`<path d="${x[1]}" stroke="${v.ac}" stroke-width="${v.aw}" fill="none" stroke-linecap="round" ${v.dash?`stroke-dasharray="${v.dash}"`:''}/><path d="${x[1]}" stroke="#f39a78" stroke-width=".7" fill="none" opacity=".7"/>`);
+ s+=g('vasos',vs);
+ if(sc.pale)s+=g('pal',`<rect width="400" height="400" fill="url(#gp)"/>`);
+ const dr=sc.big?27:DISC.r;
+ let d=`<circle cx="${DISC.x}" cy="${DISC.y}" r="${dr}" fill="${sc.swollen?'#f3a57a':'#f2c46a'}" ${sc.swollen?'filter="url(#bl)"':''}/>`;
+ if(sc.cd)d+=`<circle cx="${DISC.x+2}" cy="${DISC.y}" r="${(DISC.r*sc.cd).toFixed(1)}" fill="#fff2c8"/>`;
+ if(sc.swollen)d+=`<circle cx="${DISC.x}" cy="${DISC.y}" r="${dr+6}" fill="none" stroke="#e2794c" stroke-width="8" opacity=".6" filter="url(#bl)"/>`;
+ if(sc.id==='glaucoma')d+=`<path d="M${DISC.x-12},${DISC.y-10} q-4,0 -6,-4 M${DISC.x-12},${DISC.y+10} q-4,0 -6,4" stroke="${v.vc}" stroke-width="4" fill="none"/>`;
+ s+=g('disco',d);
+ sc.f.forEach(f=>{if(f.svg)s+=g(f.k,f.svg(r))});
+ s+='</g>';
+ if(pins)sc.f.forEach((f,i)=>{if(f.p)s+=`<g class="pin" data-i="${i}" role="button" aria-label="${f.n}"><circle class="hit" cx="${f.p[0]}" cy="${f.p[1]}" r="22"/><circle class="dot" cx="${f.p[0]}" cy="${f.p[1]}" r="13"/><text x="${f.p[0]}" y="${f.p[1]}">${i+1}</text></g>`});
+ return s;
+}
+
+let cur=SC[0],sel=null,quiz=null,qs=store.get('qs',{ok:0,n:0});
+function renderScen(){
+ $('#scen').innerHTML=SC.map(s=>`<button data-s="${s.id}" aria-pressed="${s===cur}">${s.n}</button>`).join('');
+}
+function showScen(sc){cur=sc;sel=null;
+ $('#eye').innerHTML=drawEye(sc);$('#eye').classList.remove('dim');
+ $('#stitle').textContent=sc.n;$('#ssub').textContent=sc.sub;
+ $('#finds').innerHTML=sc.f.map((f,i)=>`<li><button data-i="${i}" aria-pressed="false"><span class="n">${i+1}</span>${f.n}</button></li>`).join('');
+ $('#fdesc').innerHTML='<span style="opacity:.9">Toca un <b>número</b> en el dibujo o un hallazgo de la lista: se resalta en el fondo de ojo y aquí aparece qué es y por qué ocurre. Con las flechas cambias de enfermedad.</span>';
+ $('#scount').textContent=`${SC.indexOf(sc)+1} / ${SC.length}`;
+ renderScen();
+}
+function step(d){exitQuiz();showScen(SC[(SC.indexOf(cur)+d+SC.length)%SC.length])}
+$('#sprev').addEventListener('click',()=>step(-1));$('#snext').addEventListener('click',()=>step(1));
+function pick(i){const f=cur.f[i];if(!f)return;sel=i;
+ document.querySelectorAll('#finds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+ document.querySelectorAll('#eye .pin').forEach(p=>p.classList.toggle('on',p.dataset.i==i));
+ document.querySelectorAll('#eye .f').forEach(e=>e.classList.toggle('on',e.dataset.f===f.k));
+ $('#eye').classList.toggle('dim',!!$('#eye .f.on'));
+ $('#fdesc').innerHTML=`<b>${f.n}</b><br>${f.d}`;
+}
+$('#scen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;exitQuiz();showScen(SC.find(s=>s.id===b.dataset.s))});
+$('#finds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+$('#eye').addEventListener('click',e=>{if(quiz)return;const pn=e.target.closest('.pin');if(pn){pick(+pn.dataset.i);return}const gr=e.target.closest('.f');if(!gr)return;const i=cur.f.findIndex(f=>f.k===gr.dataset.f);if(i>=0)pick(i)});
+function newQuiz(){const pool=SC.filter(s=>s.id!=='normal'&&s!==quiz?.sc);const sc=pool[Math.floor(Math.random()*pool.length)];
+ const opts=shuffle([sc,...shuffle(SC.filter(s=>s!==sc)).slice(0,3)]);quiz={sc,done:false};
+ $('#eye').innerHTML=drawEye(sc,Math.floor(Math.random()*9000)+11,false);$('#eye').classList.remove('dim');$('#snav').style.visibility='hidden';
+ $('#qopt').innerHTML=opts.map(o=>`<button data-s="${o.id}">${o.n}</button>`).join('');
+ $('#qmsg').textContent='Observa el dibujo y elige el diagnóstico.';
+ $('#qscore').textContent=qs.n?`${qs.ok}/${qs.n} aciertos`:'';
+ $('#explore').hidden=true;$('#quizbox').hidden=false;$('#scen').style.opacity=.5;
+}
+function exitQuiz(){if(!quiz)return;quiz=null;$('#snav').style.visibility='';$('#explore').hidden=false;$('#quizbox').hidden=true;$('#scen').style.opacity=1}
+$('#qopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||quiz.done)return;quiz.done=true;const ok=b.dataset.s===quiz.sc.id;
+ qs.n++;if(ok)qs.ok++;store.set('qs',qs);
+ document.querySelectorAll('#qopt button').forEach(x=>{if(x.dataset.s===quiz.sc.id)x.classList.add('good');else if(x===b)x.classList.add('wrong')});
+ $('#qmsg').innerHTML=(ok?'Correcto. ':'Era <b>'+quiz.sc.n+'</b>. ')+'Pista clave: '+quiz.sc.f.map(f=>f.n.toLowerCase()).slice(0,3).join(', ')+'.';
+ $('#qscore').textContent=`${qs.ok}/${qs.n} aciertos`;
+});
+$('#qbtn').addEventListener('click',newQuiz);$('#qnext').addEventListener('click',newQuiz);
+$('#qexit').addEventListener('click',()=>{exitQuiz();showScen(cur)});
+
+/* ---------------- guardia (casos) ---------------- */
+const CASES=[
+ {t:'Glaucoma',p:'Mujer de 62 años, hipermétrope, sale del cine con dolor intenso en el ojo derecho, cefalea, náusea y vómito. Ve halos de colores. Ojo rojo, córnea opaca, pupila en midriasis media que no reacciona.',
+  q:[{q:'¿Diagnóstico más probable?',o:['Ataque agudo de glaucoma de ángulo cerrado','Conjuntivitis hiperaguda gonocócica','Uveítis anterior aguda no granulomatosa','Migraña con aura visual y vómito'],a:0,e:'La oscuridad dilata la pupila y, en un ojo hipermétrope con cristalino grande, el iris cierra el ángulo. PIO suele estar &gt; 40–50 mmHg. Midriasis media arrefléctica + edema corneal + halos = ataque agudo.'},
+     {q:'¿Conducta inicial?',o:['Canalizar: manitol IV, acetazolamida, timolol y pilocarpina; iridotomía al ceder','Canalizar: atropina tópica, analgésico IV y esteroide; iridotomía al ceder','Trabeculectomía urgente en la primera hora, antes de bajar la PIO','Latanoprost por la noche y revisión en consulta en una semana'],a:0,e:'Tus notas: manitol 250 ml a 20–30 gotas/min (sin cristales), acetazolamida 500 mg y luego 250 mg c/6 h, pilocarpina c/15 min la primera hora y luego c/3 h, timolol c/12 h. Cirugía cuando la PIO baja (≈ 14 mmHg). Definitivo: iridotomía láser en ambos ojos (el otro está en riesgo). La atropina está contraindicada: dilata y empeora el cierre.'}]},
+ {t:'Glaucoma',p:'Hombre de 58 años, sin molestias, acude por lentes. PIO 26 mmHg en ambos ojos, ángulo abierto en la gonioscopia, excavación 0.7 en el disco. El campo visual muestra un escalón nasal.',
+  q:[{q:'¿Diagnóstico?',o:['Glaucoma primario de ángulo abierto','Glaucoma de ángulo cerrado crónico','Hipertensión ocular sin glaucoma','Papiledema'],a:0,e:'Asintomático, indoloro, PIO &gt; 21, ángulo abierto, excavación glaucomatosa y defecto campimétrico. Se pierde primero la visión periférica (visión en túnel al final).'},
+     {q:'¿Primer tratamiento de elección?',o:['Análogo de prostaglandina una vez al día, por la noche','Pilocarpina cada 6 horas como tratamiento de por vida','Trabeculectomía inmediata antes de probar gotas','Esteroide tópico para desinflamar el nervio óptico'],a:0,e:'Los análogos de prostaglandinas (latanoprost, travoprost, tafluprost, bimatoprost) se dan 1 vez al día y aumentan la salida uveoescleral. Alternativas: timolol, brimonidina, dorzolamida; la trabeculoplastia láser (SLT) también es primera línea. Trabeculectomía si falla lo anterior. Tu nota dice «inhibidores de prostaglandinas»: en realidad son análogos.'}]},
+ {t:'Glaucoma',p:'Lactante de 5 meses: lagrimeo constante, no tolera la luz y entrecierra los ojos. Los ojos se ven «muy grandes y bonitos»; diámetro corneal 13 mm con estrías horizontales en la córnea.',
+  q:[{q:'¿Diagnóstico?',o:['Glaucoma congénito','Obstrucción del conducto nasolagrimal','Conjuntivitis neonatal','Megalocórnea benigna aislada'],a:0,e:'Tríada: epífora, fotofobia y blefaroespasmo. Buftalmos («ojo de buey»), córnea &gt; 12 mm y estrías de Haab (roturas de Descemet). En el niño la córnea es lo primero que se daña.'},
+     {q:'¿Tratamiento definitivo?',o:['Quirúrgico: goniotomía o trabeculotomía temprana','Médico: gotas antiglaucomatosas de por vida','Sondeo y masaje del conducto nasolagrimal','Observación hasta que cumpla 2 años de edad'],a:0,e:'El tratamiento médico solo es puente: el definitivo es quirúrgico y temprano. Sin tratamiento: ambliopía y ceguera.'}]},
+ {t:'Estrabismo',p:'Niña de 3 años; su mamá nota que «se le mete un ojo» sobre todo al ver de cerca. Refracción con cicloplejía: +4.50 en ambos ojos. Con los lentes, los ojos quedan alineados.',
+  q:[{q:'¿Tipo de estrabismo?',o:['Endotropia acomodativa','Endotropia congénita (infantil)','Exotropia intermitente','Hipertropia'],a:0,e:'Inicio a los 2–4 años, hipermetropía alta que exige acomodar → exceso de convergencia. Se corrige por completo con lentes.'},
+     {q:'¿Qué le dices a la familia?',o:['Usar los lentes siempre; si los deja, vuelve a desviar','Usar los lentes solo para leer y hacer la tarea','Operar los rectos internos esta semana, sin lentes','Esperar a los 6 años para corregir con cirugía LASIK'],a:0,e:'Tu nota: «nunca se deben dejar de usar». Vigilar ambliopía (oclusión del ojo sano si la hay). La cirugía queda para la parcialmente acomodativa y la no acomodativa. Cirugía refractiva solo con la refracción estable (≈ 18–21 años).'}]},
+ {t:'Órbita',p:'Mujer de 34 años con pérdida de peso, temblor y palpitaciones. Ojos «saltones», se le ve la esclera por encima del limbo y siente arenilla. Hertel 24 mm en ambos ojos.',
+  q:[{q:'¿Causa más probable?',o:['Orbitopatía tiroidea (enfermedad de Graves)','Tumor orbitario','Celulitis orbitaria','Fístula carótido-cavernosa'],a:0,e:'Graves es la primera causa de exoftalmos bilateral (y también del unilateral en adultos). Retracción palpebral (signo de Dalrymple), conjuntivas expuestas. Hertel normal ≈ 12–20 mm; asimetría &gt; 2 mm es significativa.'},
+     {q:'Si aparece neuropatía óptica compresiva que no responde a esteroides IV, ¿qué sigue?',o:['Descompresión orbitaria','Enucleación del ojo más afectado','Antibiótico intravenoso de amplio espectro','Tiroidectomía de urgencia'],a:0,e:'Tu nota: abrir las paredes para que la grasa salga. Antes: control tiroideo, dejar de fumar, selenio en formas leves, metilprednisolona IV en formas activas moderadas-graves; teprotumumab donde esté disponible.'}]},
+ {t:'Órbita',p:'Niño de 7 años con sinusitis hace 5 días. Hoy: párpado rojo y edematoso, dolor al mover el ojo, visión 20/80, proptosis y movilidad ocular limitada. Fiebre de 39 °C.',
+  q:[{q:'¿Diagnóstico?',o:['Celulitis orbitaria (postseptal)','Celulitis preseptal','Orzuelo','Dacriocistitis'],a:0,e:'Baja de agudeza visual, oftalmoplejía, proptosis y dolor = postseptal: urgencia verdadera. En la preseptal la visión se mantiene 20/20 y el ojo se mueve bien. Origen más frecuente: etmoiditis.'},
+     {q:'¿Conducta?',o:['Hospitalizar, TC de órbitas y antibiótico IV; drenar si hay absceso','Amoxicilina-clavulánico oral y revisión en una semana','Compresas calientes, antihistamínico y gotas lubricantes','Esteroide tópico y oclusión del ojo por 24 horas'],a:0,e:'Riesgos: absceso subperióstico, trombosis del seno cavernoso, meningitis, pérdida visual. La preseptal leve sí puede tratarse ambulatoria con antibiótico oral.'}]},
+ {t:'Órbita',p:'Motociclista de 25 años, una semana después de un traumatismo craneal. Ojo derecho rojo con vasos dilatados en «sacacorchos», proptosis que late con el pulso y un soplo que él mismo escucha.',
+  q:[{q:'¿Diagnóstico?',o:['Fístula carótido-cavernosa','Celulitis orbitaria','Hemorragia subconjuntival','Orbitopatía tiroidea'],a:0,e:'Comunicación anormal entre la carótida y el seno cavernoso; la sangre arterial «ingurgita» las venas orbitarias. Tríada: proptosis pulsátil, soplo orbitario, quemosis con vasos arterializados.'},
+     {q:'¿Tratamiento?',o:['Embolización endovascular','Descompresión orbitaria','Antibiótico intravenoso','Observación sin tratamiento'],a:0,e:'Las de alto flujo (traumáticas) se cierran por vía endovascular. Las durales de bajo flujo pueden cerrarse solas.'}]},
+ {t:'Retina',p:'Hombre de 55 años con diabetes tipo 2 de 18 años de evolución, HbA1c 10 %. Ve «telarañas» y una mancha oscura de golpe. En el fondo: vasos finos sobre el disco y sangre en el vítreo inferior.',
+  q:[{q:'¿Etapa?',o:['Retinopatía diabética proliferativa','Retinopatía diabética no proliferativa leve','Retinopatía hipertensiva grado I','Desprendimiento de vítreo posterior simple'],a:0,e:'Neovasos (NVD) + hemorragia vítrea = proliferativa. La isquemia libera VEGF, crecen vasos frágiles hacia el vítreo y sangran.'},
+     {q:'¿Tratamiento?',o:['Panfotocoagulación (± anti-VEGF); vitrectomía si no se aclara','Aspirina y dipiridamol, sin tratamiento ocular','Reposo absoluto y esperar a que se reabsorba sola','Trabeculectomía para prevenir el glaucoma neovascular'],a:0,e:'La panfotocoagulación respeta la mácula para conservar la visión central. Si no se ve el fondo: USG ocular para descartar desprendimiento. Control de glucosa, TA y lípidos siempre (el fenofibrato tiene evidencia; aspirina/dipiridamol/clofibrato son tratamientos históricos).'}]},
+ {t:'Retina',p:'Hombre de 48 años con TA 220/130 mmHg y cefalea. En el fondo: arterias en hilo de plata, cruces AV patológicos, hemorragias en flama, manchas algodonosas, estrella macular y bordes del disco borrados.',
+  q:[{q:'¿Grado de Keith-Wagener-Barker?',o:['Grado IV (neuroangiorretinopatía)','Grado I','Grado II','Grado III'],a:0,e:'El edema de papila define el grado IV: tu «neuroangiorretinopatía» (neuro = nervio óptico, angio = vasos, retinopatía = hemorragias). Grado III: hemorragias y exudados sin papiledema.'},
+     {q:'¿Qué implica?',o:['Emergencia hipertensiva: bajar la TA de forma controlada','Bajar la TA hasta 120/80 mmHg en la primera hora','Panfotocoagulación urgente de ambos ojos','Control en consulta externa dentro de 3 meses'],a:0,e:'Sin tratamiento, la sobrevida histórica del grado IV era muy baja (tu nota: «no sobrevive más de 5 años»). Bajar la TA de golpe puede causar isquemia del nervio óptico.'}]},
+ {t:'Retina',p:'Prematuro de 27 semanas, 900 g, con oxígeno suplementario 6 semanas. En la exploración: una cresta elevada entre la retina vascular y la avascular, sin desprendimiento.',
+  q:[{q:'¿Diagnóstico y etapa?',o:['Retinopatía del prematuro, etapa 2','Retinoblastoma','Retinopatía del prematuro, etapa 5','Glaucoma congénito'],a:0,e:'ICROP: 1 línea de demarcación, 2 cresta, 3 proliferación fibrovascular extrarretiniana, 4 desprendimiento parcial, 5 total en embudo. Factores: prematurez, bajo peso, oxígeno, infecciones.'},
+     {q:'Si progresa a etapa 3 con enfermedad «plus», ¿tratamiento?',o:['Láser de la retina avascular o anti-VEGF intravítreo','Cerclaje escleral y vitrectomía inmediatos','Vigilancia mensual: casi siempre regresa sola','Enucleación para evitar dolor y glaucoma'],a:0,e:'Tu nota: etapa III → fotocoagulación y antiangiogénicos; IV → cerclaje y vitrectomía; V → sin tratamiento útil, el bebé queda ciego. Por eso el tamizaje de todo prematuro en riesgo.'}]},
+ {t:'Retina',p:'Niño de 18 meses. Sus papás notan en las fotos con flash que un ojo «brilla blanco», y desde hace semanas tiene un ojo desviado hacia adentro.',
+  q:[{q:'¿Qué debes descartar primero?',o:['Retinoblastoma','Endotropia acomodativa','Catarata por esteroides','Conjuntivitis'],a:0,e:'Leucocoria es el signo principal; el estrabismo es el segundo. Tu nota: puede presentarse como endotropia, catarata o glaucoma congénito.'},
+     {q:'¿Estudio inicial?',o:['Fondo de ojo dilatado, USG ocular y RM de órbitas y cerebro','Biopsia transescleral para confirmar la estirpe','Refracción con cicloplejía y prescribir lentes','Revalorar a los 3 años si persiste el reflejo'],a:0,e:'Nunca biopsiar (riesgo de siembra). La RM evalúa nervio óptico y glándula pineal (retinoblastoma trilateral). Tratamiento: quimioterapia intraarterial/intravítrea/sistémica, láser, crioterapia o enucleación según extensión.'}]},
+ {t:'Retina',p:'Hombre de 70 años con fibrilación auricular. Hace 40 minutos perdió por completo la visión del ojo izquierdo, sin dolor. Fondo: retina blanca con una mancha rojo cereza en la fóvea.',
+  q:[{q:'¿Diagnóstico?',o:['Oclusión de la arteria central de la retina','Oclusión de la vena central','Desprendimiento de retina','Neuritis óptica'],a:0,e:'Pérdida súbita, indolora, unilateral. Causa más frecuente: émbolos (de carótida o corazón). Mancha rojo cereza porque la fóvea deja ver la coroides.'},
+     {q:'¿Qué haces?',o:['Masaje ocular, acetazolamida IV y enviar como EVC','Panfotocoagulación de urgencia del ojo afectado','Esteroide tópico y cita de control en un mes','Pilocarpina cada 15 minutos y timolol c/12 h'],a:0,e:'Medidas de tus notas para intentar mover el émbolo. Ningún tratamiento ocular ha demostrado beneficio claro; lo indispensable es estudiarlo como EVC (riesgo de infarto cerebral). En &gt; 50 años descartar arteritis de células gigantes (VSG, PCR).'}]},
+ {t:'Urgencias',p:'Albañil de 30 años: le saltó cal en el ojo hace 5 minutos. Dolor intenso, no puede abrirlo.',
+  q:[{q:'¿Primer paso?',o:['Irrigar de inmediato hasta pH neutro (≥ 30 min)','Medir el pH y esperar el resultado para decidir','Ocluir el ojo y referir a oftalmología','Neutralizar con unas gotas de un ácido débil'],a:0,e:'Quemadura por álcali = urgencia verdadera. El álcali saponifica las membranas y penetra. Se irriga antes de cualquier otra cosa, evertiendo párpados. El blanqueamiento del limbo (isquemia) indica mal pronóstico.'},
+     {q:'¿Por qué el álcali es peor que el ácido?',o:['Penetra los tejidos; el ácido coagula y hace barrera','El ácido nunca llega a dañar la córnea','El álcali produce más calor al contacto','El álcali solo afecta la conjuntiva'],a:0,e:'Tu nota: el daño se instala en ~24 h y puede ser irreversible.'}]},
+ {t:'Urgencias',p:'Joven de 22 años que usa lentes de contacto de noche. Ojo rojo y doloroso, ve borroso. Mancha blanca en la córnea y un nivel de pus en la cámara anterior.',
+  q:[{q:'¿Diagnóstico?',o:['Úlcera corneal bacteriana con hipopión','Conjuntivitis viral','Cuerpo extraño corneal','Glaucoma agudo'],a:0,e:'Lentes de contacto → Pseudomonas. Hipopión = pus en cámara anterior.'},
+     {q:'¿Conducta?',o:['Cultivo y antibiótico tópico intensivo; sin parche ni esteroide','Parche oclusivo 24 h con ungüento antibiótico','Esteroide tópico para frenar la inflamación','Cambiar los lentes de contacto y dar lubricantes'],a:0,e:'Úlcera = urgencia verdadera. Hongos: trauma vegetal; herpes: úlcera dendrítica.'}]},
+ {t:'Urgencias',p:'Mujer de 28 años: en 3 días perdió visión del ojo derecho; le duele al mover el ojo y ve los colores «lavados». Defecto pupilar aferente relativo. Fondo de ojo normal.',
+  q:[{q:'¿Diagnóstico?',o:['Neuritis óptica retrobulbar','Papiledema','Oclusión arterial','Desprendimiento de retina'],a:0,e:'En 2/3 de los casos el disco se ve normal: «el paciente no ve nada y el médico tampoco». Asociada a esclerosis múltiple. Bilateral pensar en tóxicos (alcohol metílico).'},
+     {q:'¿Estudio y tratamiento?',o:['RM; considerar metilprednisolona IV y luego oral','Prednisona oral sola a dosis baja por un mes','Punción lumbar inmediata, sin imagen previa','Antibiótico IV por sospecha de celulitis'],a:0,e:'Según el ONTT, el esteroide IV acelera la recuperación sin cambiar la visión final; la prednisona oral sola aumentó las recurrencias. La RM da el riesgo de esclerosis múltiple.'}]},
+ {t:'Urgencias',p:'Mujer de 26 años, obesa, con cefalea matutina, vómito en proyectil y oscurecimientos visuales de segundos. Agudeza 20/20 en ambos ojos. Discos elevados, sin bordes ni excavación, en ambos ojos.',
+  q:[{q:'¿Hallazgo?',o:['Papiledema','Neuritis óptica','Glaucoma','Retinopatía diabética'],a:0,e:'Bilateral, buena visión, cefalea y vómito = hipertensión intracraneal. Se ve igual a la neuritis en el fondo de ojo; la clínica los separa.'},
+     {q:'¿Siguiente paso?',o:['Neuroimagen urgente antes de una punción lumbar','Punción lumbar inmediata para medir la presión','Esteroide tópico y control en una semana','Graduar lentes nuevos y dar analgésico'],a:0,e:'Primero descartar masa (riesgo de herniación). Si la imagen es normal: punción con presión de apertura (hipertensión intracraneal idiopática).'}]},
+ {t:'Refracción',p:'Estudiante de 19 años que no ve el pizarrón pero lee bien de cerca. Longitud axial 25.5 mm.',
+  q:[{q:'¿Error de refracción?',o:['Miopía','Hipermetropía','Presbicia','Astigmatismo puro'],a:0,e:'Ojo largo (&gt; 25 mm): la imagen se enfoca delante de la retina. Cada mm de más ≈ 3 dioptrías.'},
+     {q:'¿Corrección?',o:['Esferas negativas (divergentes, unidas por vértices)','Esferas positivas (convergentes, unidas por bases)','Cilindros negativos sin componente esférico','Bifocales positivos para visión cercana'],a:0,e:'Negativas = cóncavas = prismas unidos por los vértices; desplazan el foco hacia atrás, hasta la retina. Positivas = prismas unidos por las bases.'}]},
+ {t:'Retina',p:'Mujer de 52 años con lupus, toma hidroxicloroquina desde hace 9 años a dosis alta. Refiere que al leer «le faltan letras» alrededor del punto que mira.',
+  q:[{q:'¿Qué buscas en el fondo de ojo?',o:['Maculopatía en ojo de buey','Mancha rojo cereza','Estrella macular','Excavación 0.8'],a:0,e:'Anillo de despigmentación perifoveal. Escotomas paracentrales antes de perder la visión central.'},
+     {q:'¿Qué es correcto?',o:['Es irreversible: tamizaje anual tras 5 años de uso','Es dolorosa y se resuelve al suspender el fármaco','Se trata con fotocoagulación de la mácula','Solo ocurre con una dosis única muy alta'],a:0,e:'Tu nota la describe como «dolorosa y edematosa»: en realidad suele ser indolora y silenciosa. Por eso se vigila con OCT y campo visual 10-2.'}]}
+];
+let gs=store.get('gs',{done:{},ok:0,n:0}),gtopic='Todos',gq=null;
+const topics=['Todos',...new Set(CASES.map(c=>c.t))];
+$('#gtopic').innerHTML=topics.map(t=>`<option>${t}</option>`).join('');
+function nextCase(){const pool=CASES.map((c,i)=>i).filter(i=>(gtopic==='Todos'||CASES[i].t===gtopic)&&!gs.done[i]);
+ if(!pool.length){$('#case').innerHTML=`<h3>Turno terminado</h3><p>Atendiste todos los pacientes de este tema. Cambia de tema o reinicia el turno.</p>`;gq=null;return}
+ gq={i:pool[Math.floor(Math.random()*pool.length)],s:0};renderCase()}
+function renderCase(){const c=CASES[gq.i],q=c.q[gq.s],ord=shuffle(q.o.map((o,j)=>j));
+ $('#case').innerHTML=`<span class="tag">${c.t}</span><p style="font-size:18px">${c.p}</p><h3>${gq.s+1}. ${q.q}</h3><div class="opts">${ord.map((j,n)=>`<button data-j="${j}"><b>${'ABCD'[n]}.</b> ${q.o[j]}</button>`).join('')}</div><div id="cexp"></div>`;}
+$('#case').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!gq)return;
+ if(b.id==='cnext'){if(gq.s<CASES[gq.i].q.length-1){gq.s++;renderCase()}else{gs.done[gq.i]=1;store.set('gs',gs);gstat();nextCase()}return}
+ if(b.dataset.j==null||$('#case .opts').dataset.done)return;
+ const q=CASES[gq.i].q[gq.s],ok=+b.dataset.j===q.a;$('#case .opts').dataset.done=1;gs.n++;if(ok)gs.ok++;store.set('gs',gs);gstat();
+ document.querySelectorAll('#case .opts button').forEach(x=>{if(+x.dataset.j===q.a)x.classList.add('good');else if(x===b)x.classList.add('wrong');x.disabled=x!==b&&+x.dataset.j!==q.a});
+ $('#cexp').innerHTML=`<div class="exp"><b>${ok?'Correcto.':'No exactamente.'}</b> ${q.e}</div><button id="cnext" class="pri">${gq.s<CASES[gq.i].q.length-1?'Siguiente pregunta':'Siguiente paciente'}</button>`;
+});
+function gstat(){$('#gsc').textContent=gs.ok;$('#gtot').textContent=gs.n;const d=Object.keys(gs.done).length;$('#gdone').textContent=d;$('#gall').textContent=CASES.length;$('#gbar').style.width=(d/CASES.length*100)+'%'}
+$('#gtopic').addEventListener('change',e=>{gtopic=e.target.value;nextCase()});
+$('#greset').addEventListener('click',()=>{gs={done:{},ok:0,n:0};store.set('gs',gs);gstat();nextCase()});
+
+/* ---------------- tarjetas ---------------- */
+const FC=[
+ ['Glaucoma','¿Primera causa de ceguera irreversible?','Glaucoma.'],
+ ['Glaucoma','PIO normal','10–21 mmHg (tus notas: 10–20).'],
+ ['Glaucoma','¿De dónde viene la palabra «glaucoma»?','Del griego glaukós, verde-azulado: el reflejo verdoso de la pupila con edema corneal. No es un tumor.'],
+ ['Glaucoma','¿Qué campo visual se pierde primero en el glaucoma?','La periferia; al final queda visión en túnel.'],
+ ['Glaucoma','Clasificación de Shaffer del ángulo','IV: 35–45° (abierto) · III: 20–35° · II: 20° · I: 10° (riesgo de cierre) · 0: cerrado.'],
+ ['Glaucoma','¿Excavación sospechosa de glaucoma?','Copa/disco &gt; 0.3–0.5, o asimetría &gt; 0.2 entre ojos.'],
+ ['Glaucoma','Análogos de prostaglandinas: ejemplos y posología','Latanoprost, travoprost, tafluprost, bimatoprost. 1 gota cada 24 h, de noche. Efecto adverso: oscurecen el iris y alargan las pestañas.'],
+ ['Glaucoma','¿Contraindicación clásica del timolol?','Asma/EPOC, bradicardia y bloqueo AV (es betabloqueador).'],
+ ['Glaucoma','Ejemplo de glaucoma por esteroides','Betametasona 1 gota 4 veces al día por 6 semanas eleva la PIO.'],
+ ['Glaucoma','Signos del ataque agudo de ángulo cerrado','PIO alta, dolor intenso, ojo rojo, edema corneal, halos de colores, midriasis media arrefléctica, náusea y vómito.'],
+ ['Glaucoma','Manejo del ataque agudo (tus notas)','Manitol 250 ml a 20–30 gotas/min · acetazolamida 500 mg y luego 250 mg c/6 h · pilocarpina c/15 min la 1ª hora y luego c/3 h · timolol 0.5 % c/12 h · iridotomía.'],
+ ['Glaucoma','¿A qué PIO es seguro operar tras un ataque agudo?','≈ 14 mmHg.'],
+ ['Glaucoma','Primera causa de glaucoma secundario (tus notas)','Uveítis.'],
+ ['Glaucoma','Tríada del glaucoma congénito','Epífora, fotofobia y blefaroespasmo.'],
+ ['Glaucoma','¿Qué son las estrías de Haab?','Roturas de la membrana de Descemet por estiramiento corneal en el glaucoma congénito.'],
+ ['Glaucoma','Diámetro corneal que sugiere megalocórnea / buftalmos','&gt; 12 mm en el primer año de vida.'],
+ ['Estrabismo','Foria vs tropia','Foria: desviación latente, aparece con cansancio o alcohol. Tropia: desviación manifiesta y permanente.'],
+ ['Estrabismo','Estrabismo más frecuente','Endotropia (desviación hacia adentro).'],
+ ['Estrabismo','Tres tipos de endotropia y su tratamiento','Acomodativa: lentes. Parcialmente acomodativa: lentes + cirugía. No acomodativa (congénita): cirugía.'],
+ ['Estrabismo','¿Por qué un hipermétrope desvía hacia adentro?','Acomoda para enfocar y la acomodación arrastra convergencia.'],
+ ['Estrabismo','Hipertropia / hipotropia','Desviación hacia arriba / hacia abajo. Los verticales suelen adoptar posición compensadora de cabeza.'],
+ ['Estrabismo','Prueba de Hirschberg','Reflejo corneal de luz: cada mm de descentramiento ≈ 7° (≈ 15 dioptrías prismáticas).'],
+ ['Órbita','Primera causa de exoftalmos bilateral','Hipertiroidismo / enfermedad de Graves (también del unilateral en adultos).'],
+ ['Órbita','¿Qué mide el exoftalmómetro de Hertel?','La protrusión del ojo desde el reborde orbitario lateral. Normal ≈ 12–20 mm; asimetría &gt; 2 mm es anormal.'],
+ ['Órbita','Enoftalmos + diplopía tras un golpe','Fractura del piso de la órbita (blow-out), con atrapamiento del recto inferior.'],
+ ['Órbita','Exenteración vs enucleación vs evisceración','Exenteración: todo el contenido orbitario. Enucleación: el globo. Evisceración: el contenido del globo, deja la esclera.'],
+ ['Órbita','Telecanto','Aumento de la distancia entre los cantos internos con distancia interpupilar normal.'],
+ ['Órbita','Preseptal vs orbitaria: dato clave','En la orbitaria baja la visión, hay oftalmoplejía, proptosis y dolor. En la preseptal la visión es 20/20.'],
+ ['Órbita','Tríada de la fístula carótido-cavernosa','Proptosis pulsátil, soplo orbitario, quemosis con vasos en sacacorchos.'],
+ ['Retina','Retinopatía diabética: ¿qué células se pierden primero?','Pericitos → microaneurismas.'],
+ ['Retina','Exudado duro vs blando','Duro: lípidos por fuga = edema. Blando (mancha algodonosa): infarto de la capa de fibras nerviosas.'],
+ ['Retina','Regla 4-2-1 (RDNP severa)','Hemorragias en 4 cuadrantes, rosario venoso en 2, IRMA en 1.'],
+ ['Retina','¿Qué son los IRMA?','Anomalías microvasculares intrarretinianas: shunts dentro de la retina; signo preproliferativo.'],
+ ['Retina','Tamizaje de retinopatía diabética','DM1: a los 5 años del diagnóstico. DM2: al diagnóstico. Luego cada año; en embarazo, cada trimestre.'],
+ ['Retina','Tratamiento de primera línea del edema macular diabético','Anti-VEGF intravítreo (ranibizumab, aflibercept, bevacizumab, faricimab).'],
+ ['Retina','¿Qué se respeta en la panfotocoagulación?','La mácula: así se conserva la visión central.'],
+ ['Retina','Grados de Keith-Wagener-Barker','I estrechamiento arteriolar · II cruces AV · III hemorragias y exudados · IV papiledema.'],
+ ['Retina','Placas de Hollenhorst','Émbolos de colesterol de la carótida en arteriolas retinianas.'],
+ ['Retina','Etapas de la ROP (ICROP)','1 línea · 2 cresta · 3 proliferación extrarretiniana · 4 desprendimiento parcial · 5 total en embudo.'],
+ ['Retina','Retinoblastoma: gen y cromosoma','RB1, 13q14 (dos «golpes» de Knudson).'],
+ ['Retina','Signos más frecuentes del retinoblastoma','1º leucocoria, 2º estrabismo.'],
+ ['Retina','Retinoblastoma trilateral','Bilateral + tumor de la glándula pineal (pinealoblastoma): muy mal pronóstico.'],
+ ['Retina','Riesgo para los hijos de un sobreviviente de retinoblastoma','50 % si la forma es germinal (todas las bilaterales); bajo si fue unilateral no hereditaria.'],
+ ['Retina','Mancha rojo cereza','Oclusión de la arteria central de la retina (también en enfermedades de depósito como Tay-Sachs).'],
+ ['Retina','Manchas de Roth','Hemorragias con centro blanco: endocarditis bacteriana, leucemia, anemia grave.'],
+ ['Retina','Complicación temida de la OVCR isquémica','Glaucoma neovascular («de los 90–100 días»).'],
+ ['Urgencias','Urgencias verdaderas (tus notas)','Quemadura por álcali, ataque agudo de glaucoma, herida de espesor total, conjuntivitis hiperaguda, úlceras bacterianas.'],
+ ['Urgencias','Urgencias relativas (tus notas)','Cuerpo extraño corneal, uveítis, conjuntivitis, escleritis/epiescleritis, papiledema y neuritis óptica.'],
+ ['Urgencias','Conjuntivitis hiperaguda: agente y tratamiento','Neisseria gonorrhoeae. Ceftriaxona sistémica + lavados; riesgo de perforación corneal.'],
+ ['Urgencias','Herida de espesor total: qué NO hacer','No presionar, no gotas ni ungüentos, no retirar objetos. Escudo rígido, ayuno, antibiótico IV, toxoide tetánico, TC; reposo acostado.'],
+ ['Urgencias','Signo de Seidel','Fuga de humor acuoso que diluye la fluoresceína: herida perforante.'],
+ ['Urgencias','Neuritis vs papiledema','Neuritis: unilateral, visión baja, dolor al mover el ojo. Papiledema: bilateral, visión 20/20, cefalea y vómito.'],
+ ['Refracción','Longitud axial normal del ojo','22–24 mm; cada mm ≈ 3 dioptrías.'],
+ ['Refracción','Miopía: ojo y corrección','Ojo grande (&gt; 25 mm), ve bien de cerca. Esferas negativas (lentes «chicos»).'],
+ ['Refracción','Hipermetropía: ojo y corrección','Ojo pequeño. Esferas positivas (lentes «grandes»).'],
+ ['Refracción','Astigmatismo','Curvatura irregular de córnea o cristalino; astenopia y cefalea. Se corrige con cilindros.'],
+ ['Refracción','Presbicia','Desde ≈ 38–42 años, pérdida de acomodación. Lentes positivos para cerca (bifocales o progresivos); ≈ +3.00 a los 60.'],
+ ['Refracción','Regla para pantallas','Tus notas: descanso cada 45 min. Regla 20-20-20: cada 20 min, mirar a 20 pies (6 m) por 20 s.']
+];
+let fk=store.get('fk',{}),ftopic='Todos',fcur=null,flip=false;
+$('#ftopic').innerHTML=['Todos',...new Set(FC.map(f=>f[0]))].map(t=>`<option>${t}</option>`).join('');
+const fpool=()=>FC.map((f,i)=>i).filter(i=>ftopic==='Todos'||FC[i][0]===ftopic);
+function nextFc(){const p=fpool();const w=p.map(i=>{const s=fk[i]||0;return s>=2?1:s===1?3:s<0?8:5});let t=w.reduce((a,b)=>a+b,0)*Math.random(),k=0;
+ for(;k<p.length;k++){t-=w[k];if(t<=0)break}let n=p[Math.min(k,p.length-1)];if(n===fcur&&p.length>1)n=p[(p.indexOf(n)+1)%p.length];fcur=n;flip=false;showFc()}
+function showFc(){const f=FC[fcur];$('#fc').innerHTML=`<span class="tag" style="align-self:flex-start">${f[0]}</span><div class="q">${f[1]}</div>${flip?`<div class="a">${f[2]}</div>`:'<div class="mute">Piensa tu respuesta y luego tócala para comprobar.</div>'}`;
+ $('#fcflip').hidden=flip;$('#fcrate').hidden=!flip;
+ const p=fpool(),k=p.filter(i=>(fk[i]||0)>=2).length;$('#fknown').textContent=k;$('#ftot').textContent=p.length;$('#fbar').style.width=(k/p.length*100)+'%'}
+const flipFc=()=>{flip=!flip;showFc()};
+$('#fc').addEventListener('click',flipFc);$('#fcflip').addEventListener('click',flipFc);$('#fc').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flipFc()}});
+$('#fcgood').addEventListener('click',()=>{fk[fcur]=Math.max(0,fk[fcur]||0)+1;store.set('fk',fk);nextFc()});
+$('#fcbad').addEventListener('click',()=>{fk[fcur]=-1;store.set('fk',fk);nextFc()});
+$('#fcskip').addEventListener('click',nextFc);
+$('#ftopic').addEventListener('change',e=>{ftopic=e.target.value;nextFc()});
+$('#freset').addEventListener('click',()=>{fk={};store.set('fk',fk);showFc()});
+
+/* ---------------- triage ---------------- */
+const TRI=[
+ ['Quemadura por álcali (cal, cemento, sosa)',1,'Irrigar ya, antes de explorar. Puede volverse irreversible en horas.'],
+ ['Ataque agudo de glaucoma de ángulo cerrado',1,'Ojo rojo, doloroso, halos, PIO muy alta: manitol, acetazolamida, pilocarpina, timolol.'],
+ ['Herida de espesor total del globo ocular',1,'Escudo rígido, no presionar, paciente acostado, antibiótico IV, cirugía.'],
+ ['Conjuntivitis hiperaguda (gonocócica)',1,'Puede perforar la córnea en 24–48 h: ceftriaxona sistémica.'],
+ ['Úlcera corneal bacteriana con hipopión',1,'Cultivo y antibiótico tópico intensivo; sin parche ni esteroide.'],
+ ['Oclusión de la arteria central de la retina',1,'Tus notas: hay ~30 min para actuar; además es un equivalente de EVC.'],
+ ['Celulitis orbitaria (postseptal)',1,'Tus notas: urgencia médica verdadera. Antibiótico IV y TC.'],
+ ['Cuerpo extraño en la córnea',0,'Retiro con lámpara de hendidura, antibiótico tópico. Hay margen si no es penetrante.'],
+ ['Uveítis anterior',0,'Esteroide tópico y ciclopléjico; vigilar PIO.'],
+ ['Conjuntivitis viral',0,'Medidas generales y lubricantes; muy contagiosa.'],
+ ['Epiescleritis',0,'Autolimitada; AINE si molesta.'],
+ ['Escleritis',0,'Dolor profundo; buscar enfermedad autoinmune. Tus notas la ponen como relativa.'],
+ ['Neuritis óptica',0,'Tus notas: relativa. RM y valorar esteroide IV en días, no en minutos.'],
+ ['Papiledema con agudeza 20/20',0,'Relativa para el ojo, pero exige neuroimagen pronta por la causa intracraneal.'],
+ ['Iritis traumática tras un golpe sin herida',0,'Lesión no penetrante: dolor, fotofobia, miosis; esteroide y ciclopléjico.'],
+ ['Hemorragia subconjuntival espontánea',0,'Benigna; medir la TA y revisar anticoagulantes.']
+];
+let tq=[],ti=0,ts={ok:0,n:0},tlog=[];
+function triReset(){tq=shuffle(TRI);ti=0;ts={ok:0,n:0};tlog=[];triShow()}
+function triShow(){$('#tsc').textContent=`${ts.ok}/${ts.n}`;$('#trilog').innerHTML=tlog.map(l=>`<li><span class="k" style="color:var(--${l.ok?'ok':'bad'})">${l.ok?'✓':'✗'}</span><span>${l.t} <span class="mute">· ${l.v?'verdadera':'relativa'}</span></span></li>`).join('');
+ if(ti>=tq.length){$('#titem').textContent=`Terminaste: ${ts.ok} de ${ts.n} correctas.`;$('#tv').disabled=$('#tr').disabled=true;$('#tfb').hidden=true;$('#tnext').hidden=true;return}
+ $('#titem').textContent=tq[ti][0];$('#tv').disabled=$('#tr').disabled=false;$('#tfb').hidden=true;$('#tnext').hidden=true}
+function triAns(v){const it=tq[ti],ok=it[1]===v;ts.n++;if(ok)ts.ok++;tlog.unshift({t:it[0],v:it[1],ok});
+ $('#tfb').hidden=false;$('#tfb').innerHTML=`<b>${ok?'Correcto':'Era '+(it[1]?'verdadera':'relativa')}.</b> ${it[2]}`;$('#tv').disabled=$('#tr').disabled=true;$('#tnext').hidden=false;$('#tsc').textContent=`${ts.ok}/${ts.n}`;
+ $('#trilog').innerHTML=tlog.map(l=>`<li><span class="k" style="color:var(--${l.ok?'ok':'bad'})">${l.ok?'✓':'✗'}</span><span>${l.t} <span class="mute">· ${l.v?'verdadera':'relativa'}</span></span></li>`).join('');$('#tnext').focus()}
+$('#tv').addEventListener('click',()=>triAns(1));$('#tr').addEventListener('click',()=>triAns(0));
+$('#tnext').addEventListener('click',()=>{ti++;triShow()});$('#treset').addEventListener('click',triReset);
+
+/* ---------------- apuntes ---------------- */
+const NOTES=[
+ {id:'glaucoma',t:'Glaucoma',
+  m:['Primera causa de ceguera irreversible.','Aumento de la presión intraocular (PIO) que daña el nervio óptico. Tensión normal: 10–20 mmHg.','Se pierde la visión periférica, luego queda visión tubular; avanza de un ojo al otro.','Causas: los procesos ciliares producen mucho humor acuoso; traumatismos; uso de corticoesteroides (1 gota de betametasona 4 veces al día por 6 semanas eleva la PIO).','Otras causas asociadas: miopía importante, oclusión de la vena retiniana, desprendimiento de retina, diabetes, distrofia endotelial de Fuchs, retinitis pigmentosa.','Clasificación: primario de ángulo abierto, primario de ángulo cerrado, secundarios y congénitos.','Grados de ángulo: I 10°, II 20°, III 30°, IV 45°; ángulo cerrado 0°.','Campimetría: mide la amplitud total de la visión central y periférica de cada ojo.'],
+  c:['La PIO es un factor de riesgo, no la definición: existe glaucoma de tensión normal e hipertensión ocular sin daño.','Otros factores de riesgo: edad &gt; 40, antecedente familiar, ascendencia africana (ángulo abierto), asiática e hipermetropía (ángulo cerrado), córnea delgada (paquimetría).','Estudios: tonometría de aplanación (Goldmann), gonioscopia, fondo de ojo, OCT de capa de fibras nerviosas y campo visual (Humphrey 24-2).','Fármacos por mecanismo: ↓ producción de humor acuoso (timolol, dorzolamida, acetazolamida, brimonidina); ↑ salida (análogos de prostaglandinas, pilocarpina, netarsudil).'],
+  x:['«Tumor color verde» en tus notas: glaucoma viene de glaukós (verde-azulado), por el reflejo pupilar verdoso; no es un tumor.','Los grados 10°–45° son la escala de Shaffer, que se aplica a cualquier ángulo: IV (35–45°) abierto, I (10°) estrecho con riesgo de cierre, 0 cerrado. El límite habitual de PIO normal es 21 mmHg.']},
+ {id:'gpaa',t:'Glaucoma primario de ángulo abierto',
+  m:['PIO &gt; 21 mmHg con ángulo abierto.','Excavación glaucomatosa mayor de 0.3.','Pérdida de agudeza visual (primera causa de ceguera irreversible).','Asintomático e indoloro.','Tratamiento médico: análogos de prostaglandinas c/24 h (latanoprost, travoprost, tafluprost), timolol, acetazolamida. Pilocarpina: ya no se usa en el crónico.','Último tratamiento: trabeculectomía.'],
+  c:['Se dan de noche los análogos; efectos: hiperemia, oscurecimiento del iris, crecimiento de pestañas.','Timolol: contraindicado en asma, EPOC, bradicardia y bloqueo AV. Brimonidina: evitar en menores de 2 años (depresión del SNC).','Trabeculoplastia selectiva con láser (SLT): opción de primera línea, equivalente a las gotas en el estudio LiGHT.','Otras cirugías: dispositivos de drenaje (válvulas) y cirugía mínimamente invasiva (MIGS).'],
+  x:['Tu nota dice «inhibidores de prostaglandinas»: son análogos (agonistas) de prostaglandina F2α.']},
+ {id:'gpac',t:'Glaucoma de ángulo cerrado',
+  m:['Doloroso. El cristalino crece y cierra el ángulo.','Clasificación: latente (ángulo grado I → iridotomía), intermitente o subagudo, agudo (emergencia médica), crónico y absoluto.','Agudo: elevación de PIO, dolor intenso, congestión del ojo, edema corneal, midriasis media no medicamentosa; baja brusca de la visión, halos de colores.','Manejo del ataque agudo: canalizar; manitol 250 ml a 20–30 gotas/min sin cristales (si cristalizó, baño María); acetazolamida 500 mg y luego 250 mg c/6 h; pilocarpina c/15 min la 1ª hora y luego c/3 h; timolol 0.5 % c/12 h.','Cirugía cuando baja la presión (14 mmHg es lo seguro). Al día siguiente, iridotomía (por ahí pasa el humor acuoso). Trabeculectomía si no se controla.'],
+  c:['Factores: hipermetropía, mujer, edad, ascendencia asiática; desencadenantes: oscuridad, midriáticos, anticolinérgicos, topiramato (cierre secundario bilateral).','Náusea y vómito pueden hacer pensar en un cuadro abdominal o neurológico: siempre mirar el ojo.','La pilocarpina funciona mejor cuando la PIO ya bajó (con PIO muy alta el esfínter del iris está isquémico).','Iridotomía láser YAG también en el ojo contralateral (profiláctica). Esteroide tópico para la inflamación.'],
+  x:['El manitol se dosifica por peso (≈ 1–2 g/kg de solución al 20 %, en 30–45 min); la cifra de 250 ml de tus notas corresponde a un adulto promedio. Precaución en insuficiencia cardíaca o renal.']},
+ {id:'gsec',t:'Glaucomas secundarios y congénitos',
+  m:['Secundarios: uveítis (1ª causa), aumento del cristalino, traumático, hemorragias, tumores intraoculares.','Congénito: 1/10,000, hereditario, 60 % varones.','En niños la córnea es lo primero que se daña.','Buftalmos (agrandamiento del globo, «ojo de buey»); &gt; 12 mm = megalocórnea.','Roturas de la membrana de Descemet: estrías de Haab. Epífora, fotofobia.','Tratamiento médico máximo (gotas siempre); el definitivo es quirúrgico.'],
+  c:['Otros secundarios: neovascular (diabetes, OVCR), pseudoexfoliativo, pigmentario, cortisónico, por recesión angular postraumática.','Congénito: tríada epífora + fotofobia + blefaroespasmo; ~ 70 % bilateral; mutaciones en CYP1B1.','Cirugía: goniotomía o trabeculotomía, idealmente temprano. Sin tratamiento: ambliopía, buftalmos progresivo y ceguera.'],
+  x:['En el congénito las gotas solo sirven de puente hasta la cirugía: el tratamiento de elección es quirúrgico.']},
+ {id:'estrabismo',t:'Estrabismo',
+  m:['Endotropia: la más frecuente (desviación hacia adentro).','Foria: desviación momentánea (cansancio, alcohol). Tropia: desviación permanente.','Endotropia acomodativa: mejora con lentes. Parcialmente acomodativa: no se corrige del todo con lentes; niños de 2–4 años; lentes + cirugía. No acomodativa: congénita, lentes no sirven; cirugía.','Si no usan los lentes, se vuelve a desviar: nunca deben dejarse, porque hay hipermetropía (exceso de convergencia).','Músculos rectos internos; el recto externo después de los 6 años. Si el ojo no ve (supresión cerebral), se desvía.','Cirugía refractiva (LASIK) cuando el ojo termina de desarrollarse, ~ 21 años.','Verticales: posición compensadora. Hipertropia hacia arriba; hipotropia hacia abajo.','Exotropia: desviación hacia afuera; 3–4 cirugías a lo largo de la vida.'],
+  c:['Exploración: Hirschberg (reflejo corneal), cover test (tropia) y cover-uncover (foria), Krimsky con prismas.','Endotropia infantil: antes de los 6 meses, ángulo grande, cirugía entre 6 y 24 meses.','Ambliopía: oclusión del ojo sano o atropina, idealmente antes de los 7–8 años.','Exotropia intermitente: la forma más común de exodesviación; aparece al ver lejos, con cansancio o con luz brillante (cierra un ojo).','Paresia del VI par: endotropia que aumenta al mirar hacia el lado afectado.']},
+ {id:'orbita',t:'Órbita',
+  m:['Exoftalmos: ojos saltones, retracción palpebral.','Bilateral: hipertiroidismo (1ª causa). Unilateral: masa ocupativa tumoral.','Causas tiroideas: Graves, bocio nodular tóxico, tiroiditis subaguda, facticio. Se mide con exoftalmómetro; conjuntivas expuestas.','Tratamiento: descompresión orbitaria (abrir las paredes para que la grasa salga).','Enoftalmos (ojo hundido): tras traumatismo orbitario; diplopía = fractura orbitaria.','Distancia interpupilar 55–70 mm (hay fusión); &gt; 70 mm con aumento de la distancia entre ángulos internos = telecanto.','Exenteración: quitar todo (ojo, músculos, grasa). Enucleación: quitar el globo.','Celulitis palpebral/preseptal: inflamación y enrojecimiento, visión 20/20.','Celulitis orbitaria/postseptal: urgencia verdadera; baja visión, conjuntiva hiperémica, equimosis, proptosis, oftalmoplejía, dolor intenso.','Fístula carótido-cavernosa: comunicación anormal arteria carótida–seno cavernoso; ojo rojo, vasos dilatados y tortuosos.'],
+  c:['Hertel normal ≈ 12–20 mm; asimetría &gt; 2 mm es patológica.','Signos tiroideos: Dalrymple (retracción), von Graefe (retraso del párpado al mirar abajo). Tratamiento escalonado: eutiroidismo, dejar de fumar, lubricantes, selenio, metilprednisolona IV, teprotumumab, radioterapia, descompresión.','Celulitis orbitaria: origen en etmoiditis; TC con contraste; ceftriaxona + vancomicina IV (± metronidazol); drenar absceso. Complicaciones: trombosis del seno cavernoso, meningitis.','Celulitis preseptal leve: amoxicilina-clavulánico oral; hospitalizar a lactantes o si hay mal estado.','Fractura blow-out en niños con náusea y bradicardia (reflejo oculocardíaco) = atrapamiento muscular: cirugía urgente.','Fístula: tríada proptosis pulsátil + soplo + quemosis; tratamiento endovascular.'],
+  x:['En adultos, Graves es también la causa más frecuente de exoftalmos unilateral; en niños, lo es la celulitis orbitaria (y el rabdomiosarcoma el tumor maligno orbitario más común). Un exoftalmos unilateral siempre obliga a imagen para descartar tumor.','Tu apunte de celulitis orbitaria quedó con «Tx:» en blanco; arriba está el tratamiento habitual.']},
+ {id:'rd',t:'Retinopatía diabética',
+  m:['Microangiopatía de arteriolas precapilares, capilares y vénulas.','Diabetes &gt; 20 años o descontrolada; DM1 con mal control presenta retinopatía a los 10 años.','Células de los capilares: endoteliales y pericitos (abombamiento).','Efectos de la hipoxia: shunts arteriovenosos y neovascularización, que dejan ciego al paciente.','Oclusión microvascular: engrosamiento de la membrana basal, lesión y proliferación.','Exudado duro = edema; exudado blando = infarto de retina.','No proliferativa (de fondo): microaneurismas, hemorragias puntiformes y en flama, exudados duros, edema retiniano.','Preproliferativa: isquemia, manchas algodonosas, IRMA, microaneurismas, rosario venoso, estrechamiento arteriolar, hemorragias extensas y oscuras. Láser guiado por fluorangiografía.','Proliferativa: neovascularización, vítreo con eritrocitos («cuerdas de guitarra»), hemorragia; panfotocoagulación (empieza por arcadas temporales, hasta 2000 disparos por sesión, conserva visión central).','Maculopatía diabética (estrella macular): trasudación a la mácula, en cualquier etapa.','Enfermedad ocular diabética avanzada: ceguera y dolor; glaucoma neovascular. Vitrectomía; pedir USG ocular.','Tratamiento general: control metabólico e hipertensión; aspirina y dipiridamol; clofibrato.'],
+  c:['Clasificación ETDRS: RDNP leve (solo microaneurismas), moderada, severa (regla 4-2-1) y RDP; el edema macular se clasifica aparte (con o sin afectación central, por OCT).','Edema macular: anti-VEGF intravítreo de primera línea; láser focal o esteroides intravítreos como alternativas.','La panfotocoagulación típica suma ≈ 1200–1600 impactos repartidos en 2–3 sesiones; el anti-VEGF es alternativa en RDP (Protocolo S).','Tamizaje: DM1 a los 5 años del diagnóstico, DM2 al diagnóstico, luego anual; embarazo cada trimestre.','Empeoramiento transitorio al bajar la glucosa muy rápido: vigilar al iniciar insulina o GLP-1.'],
+  x:['Aspirina, dipiridamol y clofibrato son tratamientos históricos sin beneficio demostrado sobre la retina; hoy se usa control de HbA1c, TA y lípidos (el fenofibrato redujo la progresión en FIELD y ACCORD-Eye).','La clasificación actual es solo no proliferativa vs proliferativa; «preproliferativa» corresponde a la RDNP severa.']},
+ {id:'hta',t:'Retinopatía hipertensiva',
+  m:['Angiopatía: oclusiones, cruces patológicos, cambia la relación arteria-vena, vasos en cobre y en plata. Tx: antihipertensivos.','Angiorretinopatía: los vasos se rompen y forman hemorragias en flama. Tx: hemorragia y metabólico.','Neuroangiorretinopatía: neuro (nervio óptico) + angio (vasos) + retinopatía (hemorragia); con afectación del nervio el paciente no sobrevive más de 5 años.','Placas de colesterol en arterias retinianas: Hollenhorst.'],
+  c:['Equivalencia con Keith-Wagener-Barker: angiopatía = I–II; angiorretinopatía = III; neuroangiorretinopatía = IV (papiledema).','Cruces AV: signo de Gunn (vena adelgazada), signo de Salus (vena desviada).','Bajar la TA de forma controlada en la emergencia hipertensiva (no más de ≈ 25 % en la primera hora).','Placa de Hollenhorst: buscar enfermedad carotídea (Doppler).'],
+  x:['La sobrevida a 5 años del grado IV viene de series antiguas sin tratamiento antihipertensivo; hoy el pronóstico mejora mucho con control.']},
+ {id:'rop',t:'Retinopatía del prematuro (ROP)',
+  m:['Los vasos de la retina terminan de desarrollarse a los 9 meses de gestación.','Prematurez e incubación: revisar a los 21 días.','Factores: bajo peso al nacer, baja oxigenación, infecciones.','Etapa I: vasos que se van hacia el vítreo. II: se llenan de sangre; regresión espontánea, revisar c/24 h. III: vasos en «arbolito» hacia el vítreo; fotocoagulación y antiangiogénicos. IV: desprendimiento parcial; cerclaje escleral, vitrectomía. V: desprendimiento en embudo; sin tratamiento útil, ceguera.'],
+  c:['ICROP3: 1 línea de demarcación, 2 cresta, 3 proliferación fibrovascular extrarretiniana, 4 desprendimiento parcial (4A sin mácula, 4B con mácula), 5 total. Se describe también la zona (I–III) y la enfermedad «plus» (vasos dilatados y tortuosos en polo posterior).','El oxígeno en exceso (hiperoxia) y luego la hipoxia relativa disparan VEGF; por eso se vigilan las metas de saturación.','Tamizaje habitual: &lt; 1750 g o &lt; 34 semanas (o con factores de riesgo), primer examen a las 4 semanas de vida o a las 31 semanas de edad posmenstrual, lo que ocurra después.'],
+  x:['Tu nota dice revisar a los 21 días; muchos protocolos usan 4 semanas. Usa el del hospital donde rotes.']},
+ {id:'rb',t:'Retinoblastoma',
+  m:['Tumor maligno intraocular más frecuente en niños; en México se detecta en los primeros meses hasta los 3 años.','Refieren «ojos brillosos en la noche». Signo principal: leucocoria (pupila blanca, ojo de gato). Crece como coliflor.','Tamizaje al nacer con dilatación pupilar.','Tipos: unilateral, bilateral o trilateral (glándula pineal invadida): pronóstico muy malo por metástasis cerebral.','Puede presentarse como endotropia, catarata o glaucoma congénito.','Diagnóstico: USG con calcificaciones. Tratamiento: fotocoagulación, quimioterapia (sistémica, intraarterial o intravítrea), extirpación del ojo.','Si el niño sobrevive, 50 % de probabilidad de que su hijo lo desarrolle.'],
+  c:['Gen RB1 (13q14); hipótesis de dos golpes de Knudson. ~ 40 % hereditario (todos los bilaterales).','Incidencia ≈ 1 de cada 15,000–20,000 nacidos vivos.','Prueba del reflejo rojo en cada consulta del niño sano. Nunca biopsiar.','Imagen: RM de órbitas y cerebro (evita radiación en formas hereditarias). Otras opciones: crioterapia, braquiterapia.','Sobrevivientes hereditarios: riesgo de segundas neoplasias (osteosarcoma, sarcomas, melanoma).'],
+  x:['El 50 % de transmisión aplica a la forma hereditaria (germinal); en el unilateral no hereditario el riesgo para los hijos es bajo.']},
+ {id:'ovas',t:'Oclusiones vasculares y fondo de ojo',
+  m:['Oclusión de la arteria: embolización (causa más frecuente), vasoobliteración, presión externa.','La arteria oftálmica es la 1ª rama de la carótida interna. Émbolos de la carótida: Hollenhorst (colesterol), cálcicos, fibrinoplaquetarios.','Síntomas: pérdida visual, retina blanca y edematosa, mancha rojo cereza en la fóvea; 1 de cada 5 casos.','Tratamiento de OACR: paciente acostado boca arriba, masaje ocular firme 15–30 min, acetazolamida IV 500 mg, inhalar 5 % CO₂ + 95 % O₂. Hay ~30 min para actuar.','Oclusión de la vena central: alteración vascular retiniana más frecuente después de la retinopatía diabética.','Papiloflebitis: jóvenes, sin enfermedad sistémica; esteroides o se resuelve sola.','Retinopatía venosa de estasis: edema de disco, venas dilatadas y tortuosas, hemorragias en flama, algodonosas; por arteriosclerosis; buen pronóstico en jóvenes; fotocoagular la periferia.','OVCR hemorrágica: &gt; 70 años, hemorragias extensas; vitrectomía, fotocoagulación y antiangiogénicos por riesgo de maculopatía y glaucoma neovascular (1/4).','Hemorragias en flama: HTA, papiledema, oclusión venosa. Oscuras: isquemia severa. Manchas de Roth: endocarditis, leucemia.','Manchas algodonosas: oclusión venosa, SIDA, alteraciones vasculares.','Cloroquina: maculopatía en ojo de buey por uso prolongado en pacientes reumatológicos.'],
+  c:['La OACR es un equivalente de EVC: enviar a estudio vascular urgente (carótidas, ECG, ecocardiograma). En &gt; 50 años descartar arteritis de células gigantes (VSG, PCR) para dar esteroide.','~ 15–30 % de las personas tienen arteria ciliorretiniana, que puede salvar la mácula y la visión central.','La retina tolera ≈ 90–100 min de isquemia total en estudios experimentales; las medidas tienen poca evidencia.','OVCR: factores HTA, DM, glaucoma, hipercoagulabilidad. Edema macular: anti-VEGF; neovasos: panfotocoagulación.','Hidroxicloroquina: ≤ 5 mg/kg/día de peso real; tamizaje basal y anual desde los 5 años de uso con OCT y campo 10-2.'],
+  x:['Tu nota describe la maculopatía por cloroquina como «dolorosa y edematosa»: suele ser indolora y silenciosa; por eso hay tamizaje.','«1 de cada 5 casos» no queda claro en la nota; podría referirse a la arteria ciliorretiniana que respeta la fóvea. Confírmalo con tu docente.']},
+ {id:'urg',t:'Urgencias oftalmológicas',
+  m:['Verdaderas: quemadura por álcali, ataque agudo de glaucoma, herida de espesor total, conjuntivitis hiperaguda, úlceras bacterianas.','Relativas: cuerpo extraño corneal, uveítis, conjuntivitis, escleritis y epiescleritis, papiledema y neuritis óptica.','Lesiones no penetrantes: iritis, iridodiálisis, receso angular, luxación del cristalino. Dolor, fotofobia, miosis; esteroides sistémicos y tópicos.','Álcali: se presenta en 24 h, irreversible.','Úlceras: virus, hongos, bacterias (Pseudomonas), parásitos. La bacteriana avanza de la periferia al centro. Hipopión: pus en cámara anterior.','Neuritis óptica: inflamación en enfermedades desmielinizantes (esclerosis múltiple); baja súbita de visión y dolor; bilateral por alcohol metílico.','Papiledema: igual en el fondo de ojo que la neuritis; por edema cerebral; bilateral; visión 20/20; cefalea, vómito en proyectil. Sin bordes, sin salida de vasos, sin excavación, cambio de color.','Oclusión de la vena central: la vena se revienta; neovascularización; fotocoagulación.','Obstrucción de la arteria central: 30 min para actuar; pérdida súbita unilateral.','Ante una herida: mandar acostado.'],
+  c:['Álcali: irrigar ≥ 30 min (1–2 L) hasta pH 7–7.2, evertir párpados, retirar partículas; luego ciclopléjico, antibiótico, esteroide tópico la primera semana, vitamina C. Blanqueamiento del limbo = mal pronóstico.','Herida de espesor total: signo de Seidel, pupila en gota, cámara plana, PIO baja. Escudo rígido, no presionar, ayuno, antiemético, antibiótico IV, toxoide tetánico, TC (no RM si hay metal), cirugía en &lt; 24 h.','Conjuntivitis hiperaguda: gonococo; ceftriaxona sistémica; riesgo de perforación.','Úlcera: raspado y cultivo; antibiótico tópico intensivo; no parche, no esteroide al inicio.','Neuritis: dolor con movimientos oculares, defecto pupilar aferente, discromatopsia; 2/3 retrobulbar con fondo normal. RM; metilprednisolona IV acelera la recuperación (ONTT).','Papiledema: mancha ciega aumentada, oscurecimientos transitorios; neuroimagen antes de punción lumbar.','Hipema traumático: reposo con cabecera a 30–45°, ciclopléjico, esteroide, vigilar PIO.']},
+ {id:'ref',t:'Errores de refracción',
+  m:['Presbicia de los 38 a 42 años; a los 50 no vemos ni de cerca ni de lejos; a los 60, +3 y proceso de catarata.','Descanso de pantalla cada 45 min.','Longitud del ojo 22–24 mm; cada mm equivale a 3 dioptrías.','Miopía: no ve de lejos, solo de cerca; ojo grande &gt; 25 mm; esferas negativas (la imagen llega a la retina); lentes «chicos».','Hipermetropía: ve mejor de lejos; ojo chico; esferas positivas; lentes «grandes».','Astigmatismo: alteración de córnea o cristalino; astenopia (cansancio visual), cefalea; cilindros negativos.','Presbicia: desde los 38 años, no ver de cerca; esferas positivas, bifocales.','Esferas: unión por bases (positivas) o por vértices (negativas).'],
+  c:['Miopía: el foco cae delante de la retina; lentes divergentes (cóncavos). Miopía alta (&gt; −6 D): riesgo de desprendimiento de retina, glaucoma y maculopatía.','Hipermetropía: el foco cae detrás; el niño compensa acomodando (riesgo de endotropia acomodativa).','Astigmatismo: se corrige con cilindros (en notación negativa o positiva; son equivalentes).','Presbicia: adición típica +1.00 a los 40–45, +2.00 a los 50, +2.50 a +3.00 a los 60.','Regla 20-20-20 para pantallas; el control de la miopía infantil incluye tiempo al aire libre y atropina en dosis baja.']}
+];
+const TP={glaucoma:'Glaucoma',gpaa:'Glaucoma',gpac:'Glaucoma',gsec:'Glaucoma',estrabismo:'Estrabismo',orbita:'Órbita',rd:'Retina',hta:'Retina',rop:'Retina',rb:'Retina',ovas:'Retina',urg:'Urgencias',ref:'Refracción'};
+$('#notes').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;const t=b.dataset.t;
+ if(b.dataset.go==='guardia'){$('#gtopic').value=t;gtopic=t;nextCase()}else{$('#ftopic').value=t;ftopic=t;nextFc()}
+ location.hash=b.dataset.go});
+function renderNotes(q=''){q=q.trim().toLowerCase();
+ const hl=s=>{if(!q)return s;const i=s.toLowerCase().indexOf(q);return i<0?s:s.slice(0,i)+'<mark>'+s.slice(i,i+q.length)+'</mark>'+s.slice(i+q.length)};
+ const hit=s=>!q||s.toLowerCase().includes(q);
+ const out=NOTES.map(n=>{const m=n.m.filter(hit),c=n.c.filter(hit),x=(n.x||[]).filter(hit);if(q&&!m.length&&!c.length&&!x.length&&!hit(n.t))return '';
+  const mm=q&&hit(n.t)&&!m.length&&!c.length?n.m:m,cc=q&&hit(n.t)&&!m.length&&!c.length?n.c:c;
+  return `<article class="topic" id="n-${n.id}"><h2>${hl(n.t)}</h2><div class="cols"><div><h3>De tus notas</h3><ul>${mm.map(s=>`<li>${hl(s)}</li>`).join('')||'<li class="mute">Sin coincidencias aquí.</li>'}</ul></div><div><h3>Complemento</h3><ul>${cc.map(s=>`<li>${hl(s)}</li>`).join('')||'<li class="mute">Sin coincidencias aquí.</li>'}</ul></div></div>${x.map(s=>`<p class="fix"><b>Para precisar:</b> ${hl(s)}</p>`).join('')}<p class="row" style="margin-top:14px"><span class="mute">Practicar ${TP[n.id].toLowerCase()}:</span><button data-go="guardia" data-t="${TP[n.id]}">Casos clínicos</button><button data-go="tarjetas" data-t="${TP[n.id]}">Tarjetas</button></p></article>`}).join('');
+ $('#notes').innerHTML=out||'<p class="mute" style="margin-top:24px">Nada coincide con esa búsqueda.</p>';
+}
+$('#toc').innerHTML=NOTES.map(n=>`<a href="#apuntes" data-n="${n.id}">${n.t}</a>`).join('');
+$('#toc').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('#q').value='';renderNotes();document.getElementById('n-'+a.dataset.n)?.scrollIntoView({behavior:'smooth'})});
+$('#q').addEventListener('input',e=>renderNotes(e.target.value));
+
+/* ---------------- teclado ---------------- */
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(view==='guardia'){const bs=[...document.querySelectorAll('#case .opts button')];if(/^[1-4]$/.test(k)&&bs[k-1]&&!bs[k-1].disabled){bs[k-1].click()}else if(k==='enter'&&$('#cnext')){e.preventDefault();$('#cnext').click()}}
+ else if(view==='tarjetas'&&e.target.id!=='fc'){if(k===' '){e.preventDefault();flipFc()}else if(flip&&k==='1')$('#fcbad').click();else if(flip&&k==='2')$('#fcgood').click()}
+ else if(view==='triage'){if(k==='v'&&!$('#tv').disabled)$('#tv').click();else if(k==='r'&&!$('#tr').disabled)$('#tr').click();else if(k==='enter'&&!$('#tnext').hidden){e.preventDefault();$('#tnext').click()}}
+ else if(view==='fondo'&&!quiz){if(k==='arrowright')step(1);else if(k==='arrowleft')step(-1);else if(/^[1-9]$/.test(k))pick(+k-1)}
+});
+
+/* ---------------- start ---------------- */
+showScen(SC[2]);
+gstat();nextCase();nextFc();triReset();renderNotes();route();
+}
+</script>
+</body>
+</html>
